@@ -350,6 +350,16 @@ const ProfileScreen: React.FunctionComponent = () => {
                         </View>
                         <RightIcon width={iconSize} height={iconSize} color={colors.iconColor}/>
                     </PressableHaptic>
+                    /* Gaze History */
+                    <PressableHaptic delayLongPress={pressDelay} onLongPress={() => null} 
+                    onPress={() => navigation.navigate("GazeHistory", undefined, {pop: true})} 
+                    style={({pressed}) => [styles.itemContainer, 
+                    {backgroundColor: pressed ? colors.profileItemPressed : colors.profileItem}]}>
+                        <View style={styles.iconContainer}>
+                            <Text style={styles.text}>{i18n.history.gaze}</Text>
+                        </View>
+                        <RightIcon width={iconSize} height={iconSize} color={colors.iconColor}/>
+                    </PressableHaptic>
                     {session.username ?
                     /* Favorite Groups */
                     <PressableHaptic delayLongPress={pressDelay} onLongPress={() => null} 
