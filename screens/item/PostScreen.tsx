@@ -100,6 +100,7 @@ const PostScreen: React.FunctionComponent<Props> = ({route}) => {
 
   const saveHistory = async () => {
     if (post && session.username && permissions.isPremium(session)) {
+      functions.gaze.saveGazeHistory([post.postID], session)
       await functions.http.post("/api/post/view", {postID: post.postID}, session)
     }
   }

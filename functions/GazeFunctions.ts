@@ -12,12 +12,13 @@ import {Session} from "../types/Types"
 
 interface GazeSyncState {
     history: string[]
-    updatedAt: number
-    lastSync: number
+    pending: string[]
+    sending?: string[]
 }
 
 export default class GazeFunctions {
     public static syncInterval = 5 * 60 * 1000
+    private static syncQueue = Promise.resolve()
     private static queue = Promise.resolve()
     private static listeners = new Set<(username: string) => void>()
 
@@ -30,11 +31,11 @@ export default class GazeFunctions {
     private static readSyncState = async (key: string): Promise<GazeSyncState> => {
         const saved = await asyncStorage.getItem(key)
         const stored = saved ? JSON.parse(saved) : null
-        if (stored && !Array.isArray(stored)) {
-            const {history, updatedAt, lastSync, needsInitialSync} = stored
-            return {history, updatedAt, lastSync: lastSync ?? (needsInitialSync ? 0 : updatedAt)}
-        }
-        return {history: stored ?? [], updatedAt: stored?.length ? 1 : 0, lastSync: 0}
+        return Array.isArray(stored?.pending) ? stored : {history: [], pending: []}
+    }
+
+    private static merge = (first: string[], second: string[]) => {
+        return Array.from(new Set([...first, ...second])).slice(0, 2000)
     }
 
     private static writeSyncState = async (key: string, state: GazeSyncState) => {
@@ -59,10 +60,10 @@ export default class GazeFunctions {
 
         return this.enqueue(async () => {
             const state = await this.readSyncState(key)
-            const [postID, ...rest] = postIDs
-            const history = functions.util.appendAndLimit(postID, [...rest, ...state.history], 2000)
-            const updatedAt = Math.max(Date.now(), state.updatedAt + 1)
-            await this.writeSyncState(key, {...state, history, updatedAt})
+            const views = postIDs.map(String)
+            const history = this.merge(views, state.history)
+            const pending = this.merge(views, state.pending)
+            await this.writeSyncState(key, {...state, history, pending})
             this.listeners.forEach((listener) => listener(session.username))
         })
     }
@@ -73,29 +74,30 @@ export default class GazeFunctions {
         const key = `gazeHistory:${session.username}`
         const current = () => getState().session.session.username === session.username
 
-        const applySync = (synced: {history?: string[], updatedAt: number}) => this.enqueue(async () => {
-            const state = await this.readSyncState(key)
-            let {history, updatedAt} = state
-            if (synced.history && synced.updatedAt > updatedAt) {
-                history = synced.history.map(String).slice(0, 2000)
-                updatedAt = synced.updatedAt
-            } else if (!state.lastSync && synced.history) {
-                history = functions.util.removeDuplicates([...history, ...synced.history.map(String)]).slice(0, 2000)
-            }
-            await this.writeSyncState(key, {history, updatedAt, lastSync: Date.now()})
-            if (history !== state.history) this.listeners.forEach((listener) => listener(session.username))
-            return {history, updatedAt}
+        const sync = this.syncQueue.then(async () => {
+            if (!current()) return
+            const upload = force || !/(?:^|\s)gaze:/i.test(getState().search.search)
+            const history = upload ? await this.enqueue(async () => {
+                const state = await this.readSyncState(key)
+                const history = this.merge(state.pending, state.sending ?? [])
+                if (history.length) await this.writeSyncState(key, {...state, pending: [], sending: history})
+                return history
+            }) : []
+            if (!current()) return
+            const synced = await functions.http.put("/api/user/syncgaze", {history}, session)
+
+            await this.enqueue(async () => {
+                if (!current()) return
+                const state = await this.readSyncState(key)
+                const pending = upload ? state.pending : this.merge(state.pending, state.sending ?? [])
+                const history = this.merge(pending, synced.history.map(String))
+                await this.writeSyncState(key, {history, pending})
+                if (history.length !== state.history.length || history.some((id, i) => id !== state.history[i])) {
+                    this.listeners.forEach((listener) => listener(session.username))
+                }
+            })
         })
-
-        const state = await this.enqueue(() => this.readSyncState(key))
-        if (!current()) return
-        const latest = await functions.http.put("/api/user/syncgaze", {updatedAt: state.lastSync ? state.updatedAt : 0}, session)
-        if (!current()) return
-
-        const {history, updatedAt} = await applySync(latest)
-        if (!current() || updatedAt <= latest.updatedAt) return
-        if (!force && /(?:^|\s)gaze:/i.test(getState().search.search)) return
-        const synced = await functions.http.put("/api/user/syncgaze", {history, updatedAt}, session)
-        if (current() && synced.history) await applySync(synced)
+        this.syncQueue = sync.catch(() => {})
+        return sync
     }
 }

@@ -8,7 +8,7 @@ import React, {useState, useRef, useEffect} from "react"
 import {View, Image, FlatList, RefreshControl, useWindowDimensions,
 NativeSyntheticEvent, NativeScrollEvent} from "react-native"
 import {useIsFocused} from "@react-navigation/native"
-import {useThemeSelector, useLayoutSelector, useSearchSelector, useSessionSelector,
+import store, {useThemeSelector, useLayoutSelector, useSearchSelector, useSessionSelector,
 useSearchActions, useCacheActions} from "../../store"
 import TabBar from "../app/TabBar"
 import {useAutoHideScroll} from "../app/useAutoHideScroll"
@@ -60,6 +60,7 @@ const GazeGrid: React.FunctionComponent<Props> = (props) => {
 
     useEffect(() => {
         if (!focused) return
+        functions.gaze.syncGazeHistory(store.getState)
         return functions.gaze.subscribe((username) => {
             if (username === session.username) setRefreshKey((prev) => prev + 1)
         })

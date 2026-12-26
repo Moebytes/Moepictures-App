@@ -46,6 +46,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     const {width} = useWindowDimensions()
     const [page, setPage] = useState(1)
     const [refreshKey, setRefreshKey] = useState(0)
+    const [randomGaze, setRandomGaze] = useState(false)
     const [randomPosts, setRandomPosts] = useState<PostSearch[]>([])
     const scrollOffsetRef = useRef(0)
     const autoSearchRef = useRef<NodeJS.Timeout | null>(null)
@@ -87,7 +88,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     const pageSize = initial * pageMultiplier
 
     const gazeSearch = /(?:^|\s)gaze:/i.test(search)
-    const sort = functions.valid.parseSort(gazeSearch && sortType === "random" ? "date" : sortType, sortReverse)
+    const sort = gazeSearch && randomGaze ? "random" : functions.valid.parseSort(sortType, sortReverse)
     const {columns} = functions.image.getImageSize(sizeType, tiling, tablet, width)
 
     const reverseSearch = imageSearchFlag !== null
@@ -161,6 +162,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     }
 
     const onRefresh = () => {
+        if (gazeSearch && sort === "random") setPage(1)
         setImageSearchFlag(null)
         setRandomPosts([])
         setRefreshKey(prev => prev + 1)
@@ -169,15 +171,22 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     useEffect(() => {
         setImageSearchFlag(null)
         setRandomPosts([])
+        setRandomGaze(false)
         if (gazeSearch) {
             setPage(1)
             props.ref.current?.scrollToOffset({offset: 0, animated: false})
         }
         if (searchFlag) setSearchFlag(false)
-    }, [search, sort, searchFlag])
+    }, [search, sortType, sortReverse, searchFlag])
 
     const getRandomPosts = useEffectEvent(async (reset?: boolean) => {
-        if (gazeSearch) return
+        if (gazeSearch) {
+            setRandomGaze(true)
+            setPage(1)
+            props.ref.current?.scrollToOffset({offset: 0, animated: false})
+            setRefreshKey(prev => prev + 1)
+            return
+        }
         const result = await functions.http.get("/api/search/posts", {query: search, type: imageType, 
             rating: ratingType, style: styleType, showChildren,
             sort: "random", limit: scroll ? 15 : pageSize}, session)

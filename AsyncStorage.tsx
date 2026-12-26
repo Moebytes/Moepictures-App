@@ -52,8 +52,14 @@ const AsyncStorage: React.FunctionComponent = () => {
         }
         syncGaze()
         const timer = setInterval(syncGaze, functions.gaze.syncInterval)
-        return () => clearInterval(timer)
-    }, [session])
+        const subscription = AppState.addEventListener("change", (state) => {
+            if (state === "active") syncGaze()
+        })
+        return () => {
+            clearInterval(timer)
+            subscription.remove()
+        }
+    }, [session.username, session.emailVerified, session.premium, session.role, session.csrfToken])
 
     const initThemeSettings = async () => {
         if (!session.username) return

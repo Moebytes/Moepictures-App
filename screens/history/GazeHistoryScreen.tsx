@@ -19,6 +19,7 @@ import GazeGrid from "../../components/history/GazeGrid"
 import SyncIcon from "../../assets/svg/sync.svg"
 import {createStylesheet} from "./styles/HistoryScreen.styles"
 import functions from "../../functions/Functions"
+import permissions from "../../structures/Permissions"
 
 const GazeHistoryScreen: React.FunctionComponent = () => {
     const {i18n, theme, colors} = useThemeSelector()
@@ -45,11 +46,15 @@ const GazeHistoryScreen: React.FunctionComponent = () => {
     }
 
     const syncGazeHistory = async () => {
+        if (syncing) return
         if (!session.username) {
             return Toast.show({text1: i18n.toast.loginRequired})
         }
         if (!session.emailVerified) {
             return Toast.show({text1: i18n.toast.verificationRequired})
+        }
+        if (!permissions.isPremium(session)) {
+            return Toast.show({text1: i18n.toast.premiumRequired})
         }
         setSyncing(true)
         try {

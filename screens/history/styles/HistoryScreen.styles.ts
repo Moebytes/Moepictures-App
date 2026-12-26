@@ -51,8 +51,9 @@ export const createStylesheet = (colors: ThemeColors) => {
             flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
-            padding: 7,
-            backgroundColor: colors.historyColorGlass,
+            paddingHorizontal: 7,
+            paddingVertical: 5,
+            backgroundColor: colors.buttonColorGlass,
             borderRadius: 10,
             gap: 5
         },

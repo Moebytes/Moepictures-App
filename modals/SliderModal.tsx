@@ -124,6 +124,10 @@ const SliderModal: React.FunctionComponent<Props> = (props) => {
         setStatusBarVisible(true)
     }
     
+    useEffect(() => {
+        if (visible && showFullscreenImage && post) functions.gaze.saveGazeHistory([post.postID], session)
+    }, [visible, showFullscreenImage, post?.postID, session.username])
+
     const saveHistory = async () => {
         if (post && session.username) {
             await functions.http.post("/api/post/view", {postID: post.postID}, session)
