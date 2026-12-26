@@ -4,73 +4,93 @@
  * Licensed under CC BY-NC 4.0. See license.txt for details. *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-import React, {useState, useRef, useEffect} from "react"
-import {View, Text, Image, StatusBar, FlatList, ListRenderItem, RefreshControl,
-NativeSyntheticEvent, NativeScrollEvent} from "react-native"
+import React, {useState} from "react"
+import {View, Text, StatusBar} from "react-native"
 import {useNavigation} from "@react-navigation/native"
-import {useAutoHideScroll} from "../../components/app/useAutoHideScroll"
+import Toast from "react-native-toast-message"
 import PressableHaptic from "../../ui/PressableHaptic"
-import {useThemeSelector, useLayoutSelector, useSearchSelector, useSessionSelector, useCacheActions,
-useSearchActions, useFlagActions} from "../../store"
+import store, {useThemeSelector, useSessionSelector, useSearchActions, useFlagActions} from "../../store"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
-import TabBar from "../../components/app/TabBar"
-import PageButtons from "../../components/search/PageButtons"
 import AnimatedHeaderWrapper from "../../components/app/AnimatedHeaderWrapper"
+import GridControls from "../../components/search/GridControls"
+import GazeGrid from "../../components/history/GazeGrid"
+import SyncIcon from "../../assets/svg/sync.svg"
 import {createStylesheet} from "./styles/HistoryScreen.styles"
-import {SearchHistory} from "../../types/Types"
-import permissions from "../../structures/Permissions"
-import {nextNavigationOffset} from "../../components/search/useNavigationPagination"
 import functions from "../../functions/Functions"
-
-const noresults = require("../../assets/images/noresults.png")
-const login = require("../../assets/images/login.png")
-const premiumrequired = require("../../assets/images/premiumrequired.png")
 
 const GazeHistoryScreen: React.FunctionComponent = () => {
     const {i18n, theme, colors} = useThemeSelector()
     const {session} = useSessionSelector()
-    const {headerHeight, tabBarHeight} = useLayoutSelector()
-    const {scroll, searchHistorySort, sortReverse} = useSearchSelector()
-    const {setSearch: setPostsSearch, setSearchTags: setPostsSearchTags, setScrolling} = useSearchActions()
+    const {setSearch: setPostsSearch, setSearchTags: setPostsSearchTags, 
+        setSearchFlag, setText: setPostsText} = useSearchActions()
     const {setSearchScrollFlag} = useFlagActions()
-    const {setNavigationPosts} = useCacheActions()
     const styles = createStylesheet(colors)
     const [tabVisible, setTabVisible] = useState(true)
-    const {handleScroll} = useAutoHideScroll(setTabVisible)
-    const [page, setPage] = useState(1)
-    const [refreshKey, setRefreshKey] = useState(0)
     const [text, setText] = useState("")
     const [search, setSearch] = useState("")
     const [searchTags, setSearchTags] = useState<string[]>([])
-    const [showBackToTop, setShowBackToTop] = useState(false)
+    const [syncing, setSyncing] = useState(false)
     const navigation = useNavigation()
 
     const pressAction = () => {
-        setPostsSearchTags([`gaze:${session.username}`])
-        setPostsSearch(`gaze:${session.username}`)
+        const query = `gaze:${session.username}`
+        setPostsText("")
+        setPostsSearchTags([query])
+        setPostsSearch(query)
+        setSearchFlag(true)
         navigation.navigate("Posts", undefined, {pop: true})
         setSearchScrollFlag(true)
     }
 
-    const headerJSX = () => {
-        return (
-            <View style={styles.container}>
-                <PressableHaptic style={styles.titleContainer} onPress={pressAction}>
-                    <Text style={styles.title}>{i18n.history.gaze}</Text>
-                </PressableHaptic>
-            </View>
-        )
+    const syncGazeHistory = async () => {
+        if (!session.username) {
+            return Toast.show({text1: i18n.toast.loginRequired})
+        }
+        if (!session.emailVerified) {
+            return Toast.show({text1: i18n.toast.verificationRequired})
+        }
+        setSyncing(true)
+        try {
+            await functions.gaze.syncGazeHistory(store.getState, true)
+            Toast.show({text1: i18n.toast.gazeSynced})
+        } catch {
+            Toast.show({text1: i18n.toast.error})
+        } finally {
+            setSyncing(false)
+        }
     }
+
+    const syncButton = (
+        <PressableHaptic style={styles.syncButton} disabled={syncing} onPress={syncGazeHistory}>{({pressed}) => (
+            <>
+            <Text style={[styles.syncText, pressed && {color: colors.white}]}>{i18n.buttons.sync}</Text>
+            <SyncIcon width={17} height={17} color={pressed ? colors.white : colors.black}/>
+            </>
+        )}
+        </PressableHaptic>
+    )
+
+    const headerJSX = (
+        <View style={styles.gazeHeader}>
+            <PressableHaptic onPress={pressAction}>
+                <Text style={styles.title}>{i18n.history.gaze}</Text>
+            </PressableHaptic>
+            <View style={styles.gazeControls}>
+                <GridControls/>
+                {syncButton}
+            </View>
+        </View>
+    )
 
     return (
         <View style={{flex: 1, backgroundColor: colors.background}}>
             <StatusBar barStyle={theme === "dark" ? "light-content" : "dark-content"}/>
             <AnimatedHeaderWrapper visible={tabVisible}>
-            <TitleBar/>
-            <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
+                <TitleBar/>
+                <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
-            {headerJSX()}
+            <GazeGrid query={search} header={headerJSX} tabVisible={tabVisible} setTabVisible={setTabVisible}/>
         </View>
     )
 }

@@ -5,14 +5,14 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 import React, {useState, useEffect, useEffectEvent, useRef} from "react"
-import {View, Image, FlatList, ListRenderItem, RefreshControl, 
+import {View, Image, FlatList, RefreshControl,
 NativeSyntheticEvent, NativeScrollEvent, useWindowDimensions} from "react-native"
 import {useThemeSelector, useLayoutSelector, useSearchSelector, useFlagSelector,
 useFlagActions, useSessionSelector, useSearchActions, useCacheActions,
 useActiveSelector, useActiveActions} from "../../store"
 import {createStylesheet} from "./styles/ImageGrid.styles"
 import {nextNavigationOffset} from "./useNavigationPagination"
-import PostGridList from "./PostGridList"
+import PostGridList, {GridRenderItem} from "./PostGridList"
 import GridImage from "../image/GridImage"
 import PageButtons from "./PageButtons"
 import {useAutoHideScroll} from "../app/useAutoHideScroll"
@@ -37,10 +37,10 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     const {tablet, headerHeight, tabBarHeight} = useLayoutSelector()
     const {startupReady, imageSearchFlag, randomSearchFlag} = useFlagSelector()
     const {setImageSearchFlag, setRandomSearchFlag} = useFlagActions()
-    const {search, scroll, imageType, ratingType, styleType, showChildren, sortType,
+    const {search, searchFlag, scroll, imageType, ratingType, styleType, showChildren, sortType,
     sortReverse, sizeType, tiling, pageMultiplier, autoScroll, autoSearch} = useSearchSelector()
     const {setNavigationPosts} = useCacheActions()
-    const {setAutoScroll, setScrolling} = useSearchActions()
+    const {setAutoScroll, setScrolling, setSearchFlag} = useSearchActions()
     const styles = createStylesheet(colors)
     const {handleScroll} = useAutoHideScroll(props.onScrollChange)
     const {width} = useWindowDimensions()
@@ -86,27 +86,29 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     let initial = tablet ? 15 : 16
     const pageSize = initial * pageMultiplier
 
-    const sort = functions.valid.parseSort(sortType, sortReverse)
+    const gazeSearch = /(?:^|\s)gaze:/i.test(search)
+    const sort = functions.valid.parseSort(gazeSearch && sortType === "random" ? "date" : sortType, sortReverse)
     const {columns} = functions.image.getImageSize(sizeType, tiling, tablet, width)
 
     const reverseSearch = imageSearchFlag !== null
-    const randomSearch = randomPosts.length > 0
+    const randomSearch = !gazeSearch && randomPosts.length > 0
 
+    const skip = !startupReady || searchFlag || reverseSearch || randomSearch
     const infiniteQuery = useSearchPostsInfiniteQuery(
         {query: search, type: imageType, rating: ratingType, style: styleType, sort, showChildren, refreshKey},
-        {skip: !startupReady || !scroll || reverseSearch || randomSearch}
+        {skip: skip || !scroll, refetchOnMountOrArgChange: gazeSearch}
     )
 
     const pageQuery = useSearchPostsPageQuery(
         {query: search, type: imageType, rating: ratingType, style: styleType, sort, showChildren,
         offset: (page - 1) * pageSize, limit: pageSize, refreshKey},
-        {skip: !startupReady || scroll || reverseSearch || randomSearch}
+        {skip: skip || scroll, refetchOnMountOrArgChange: gazeSearch}
     )
 
     let posts = reverseSearch ? imageSearchFlag :
         randomSearch ? randomPosts :
-        scroll ? (infiniteQuery.data?.pages.flat() ?? [])
-        : (pageQuery.data ?? [])
+        scroll ? (infiniteQuery.currentData?.pages.flat() ?? [])
+        : (pageQuery.currentData ?? [])
 
     posts = functions.post.filterPosts(posts, ratingType, session)
 
@@ -126,13 +128,13 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
         }
     }
 
-    const renderItem: ListRenderItem<PostSearch> = ({item}) => {
-        return <GridImage post={item} onPress={onImagePress}/>
+    const renderItem: GridRenderItem<PostSearch> = ({item, tileSize}) => {
+        return <GridImage post={item} tileSize={tileSize} onPress={onImagePress}/>
     }
 
     const isLoading = scroll
-        ? infiniteQuery.isLoading
-        : pageQuery.isLoading
+        ? infiniteQuery.isFetching && !infiniteQuery.currentData
+        : pageQuery.isFetching && !pageQuery.currentData
 
     props.isLoading.current = isLoading
     
@@ -167,9 +169,15 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
     useEffect(() => {
         setImageSearchFlag(null)
         setRandomPosts([])
-    }, [search, sort])
+        if (gazeSearch) {
+            setPage(1)
+            props.ref.current?.scrollToOffset({offset: 0, animated: false})
+        }
+        if (searchFlag) setSearchFlag(false)
+    }, [search, sort, searchFlag])
 
     const getRandomPosts = useEffectEvent(async (reset?: boolean) => {
+        if (gazeSearch) return
         const result = await functions.http.get("/api/search/posts", {query: search, type: imageType, 
             rating: ratingType, style: styleType, showChildren,
             sort: "random", limit: scroll ? 15 : pageSize}, session)
@@ -195,7 +203,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
             clearInterval(autoSearchRef.current)
             autoSearchRef.current = null
         }
-        if (!autoSearch) return
+        if (!autoSearch || gazeSearch) return
         setImageSearchFlag(null)
         
         const search = async () => {
@@ -223,7 +231,6 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
         <View style={styles.container}>
             <PostGridList
                 ref={props.ref}
-                onPostPress={onImagePress}
                 style={{flex: 1}}
                 
                 contentContainerStyle={{

@@ -122,6 +122,19 @@ export default class UtilFunctions {
         return array.filter((item) => JSON.stringify(item) !== JSON.stringify(value))
     }
 
+    public static removeDuplicates = <T>(array: T[]) => {
+        const set = new Set<string>()
+        return array.filter(item => {
+            const serialized = JSON.stringify(item)
+            if (set.has(serialized)) {
+                return false
+            } else {
+                set.add(serialized)
+                return true
+            }
+        })
+    }
+
     public static getSiteName = (link: string, i18n: typeof enLocale) => {
         try {
             if (link.includes("pximg.net")) return "Pximg"
@@ -145,5 +158,10 @@ export default class UtilFunctions {
     public static remapRange = (value: number, min: number, max: number, newMin: number, newMax: number) => {
         const normalized = this.normalizeRange(value, min, max)
         return this.denormalizeValue(normalized, newMin, newMax)
+    }
+
+    public static appendAndLimit = <T>(item: T, list: T[] | undefined, limit = 10) => {
+        const combined = [item, ...(list || [])].filter(Boolean)
+        return this.removeDuplicates(combined).slice(0, limit)
     }
 }

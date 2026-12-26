@@ -6,16 +6,10 @@
 
 import React, {useEffect, useEffectEvent, useState} from "react"
 import {View, Text, Pressable} from "react-native"
-import ScalableHaptic from "../../ui/ScalableHaptic"
-import {useThemeSelector, useSearchSelector, useSearchActions, 
-useSearchDialogActions, useSearchDialogSelector,
-useSessionSelector, useLayoutSelector} from "../../store"
+import GridControls from "../search/GridControls"
+import {useThemeSelector, useSearchSelector, useSessionSelector, useLayoutSelector} from "../../store"
 import {useSearchPostsInfiniteQuery, useSearchPostsPageQuery} from "../../api"
 import {createStylesheet} from "./styles/Related.styles"
-import PagesIcon from "../../assets/svg/pages.svg"
-import ScrollIcon from "../../assets/svg/scroll.svg"
-import SquareIcon from "../../assets/svg/square.svg"
-import SizeIcon from "../../assets/svg/size.svg"
 import {PostFull, PostHistory} from "../../types/Types"
 import {nextNavigationOffset, NavigationPagination} from "../search/useNavigationPagination"
 import functions from "../../functions/Functions"
@@ -126,13 +120,7 @@ interface RelatedProps {
 const Related: React.FunctionComponent<RelatedProps> = (props) => {
     const {showRelated} = useSessionSelector()
     const {i18n, colors} = useThemeSelector()
-    const {scroll, tiling} = useSearchSelector()
-    const {setScroll, setTiling} = useSearchActions()
-    const {showSizeDialog} = useSearchDialogSelector()
-    const {setShowSizeDialog} = useSearchDialogActions()
     const styles = createStylesheet(colors)
-
-    let iconSize = 22
 
     if (!showRelated && !props.count) return null
 
@@ -143,12 +131,7 @@ const Related: React.FunctionComponent<RelatedProps> = (props) => {
                     <Text style={styles.headerText}>{props.count ? i18n.sort.posts : i18n.post.related}</Text>
                 </Pressable>
                 {props.count ? <Text style={styles.headerTextAlt}>{props.count}</Text> : null}
-                <ScalableHaptic icon={scroll ? ScrollIcon : PagesIcon} size={iconSize} color={colors.iconColor}
-                    onPress={() => setScroll(!scroll)} style={styles.iconContainer}/>
-                <ScalableHaptic icon={SquareIcon} size={iconSize} color={colors.iconColor} style={styles.iconContainer}
-                    onPress={() => setTiling(tiling === "row" ? "square" : tiling === "square" ? "column" : "row")}/>
-                <ScalableHaptic icon={SizeIcon} size={iconSize} color={colors.iconColor} style={styles.iconContainer}
-                    onPress={() => setShowSizeDialog(!showSizeDialog)}/>
+                <GridControls/>
             </View>
         </View>
     )

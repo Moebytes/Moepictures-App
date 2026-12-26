@@ -6,7 +6,7 @@
 
 import React, {useRef, useEffect, useEffectEvent} from "react"
 import {View, Text, Pressable, Animated, LayoutChangeEvent, Platform, FlatList, ScrollView} from "react-native"
-import {useNavigation, useNavigationState} from "@react-navigation/native"
+import {CommonActions, useNavigation, useNavigationState} from "@react-navigation/native"
 import {useSafeAreaInsets} from "react-native-safe-area-context"
 import {StackParamList} from "../../App"
 import {SvgProps} from "react-native-svg"
@@ -109,11 +109,8 @@ const TabBar: React.FunctionComponent<Props> = (props) => {
                     return navigation.navigate("Post", {postID: params.postID}, {pop: true})
                 }
             }
-
-            navigation.navigate("Posts", undefined as any, {pop: true})
-        } else {
-            navigation.navigate(screen, undefined as any, {pop: true})
         }
+        navigation.dispatch(CommonActions.navigate(screen, undefined, {pop: true}))
     }
 
     const generateTabsJSX = () => {
@@ -136,6 +133,7 @@ const TabBar: React.FunctionComponent<Props> = (props) => {
             if (activeRoute === "Group" && tab.screen === "Groups") active = true
             if ((activeRoute === "Terms" || activeRoute === "Privacy" || activeRoute === "Contact"
                 || activeRoute === "Copyright" || activeRoute === "Help" || activeRoute === "User"
+                || activeRoute === "History" || activeRoute === "GazeHistory"
                 || activeRoute === "Favgroups" || activeRoute === "Favgroup")
                 && tab.screen === "Profile") active = true
             if ((activeRoute === "PostHistory" || activeRoute === "TagHistory"

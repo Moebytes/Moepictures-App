@@ -474,9 +474,8 @@ const TagScreen: React.FunctionComponent<Props> = ({route}) => {
                 </>
             }
             ref={ref}
-            onPostPress={onRelatedPress}
             data={related.posts}
-            renderItem={({item}) => <GridImage post={item} onPress={onRelatedPress}/>}
+            renderItem={({item, tileSize}) => <GridImage post={item} tileSize={tileSize} onPress={onRelatedPress}/>}
             keyExtractor={(item) => item.postID.toString()}
             numColumns={columns}
             columnWrapperStyle={columns !== 1 ? styles.row : undefined}
