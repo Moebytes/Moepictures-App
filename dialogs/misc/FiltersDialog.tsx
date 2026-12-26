@@ -9,7 +9,7 @@ import CrossLiquidGlassView from "../../ui/CrossLiquidGlassView"
 import {View, Text, Keyboard} from "react-native"
 import Slider from "@react-native-community/slider"
 import PressableHaptic from "../../ui/PressableHaptic"
-import {useThemeSelector, useFilterSelector, useFilterActions} from "../../store"
+import {useThemeSelector, useFilterSelector, useFilterActions, useSessionSelector} from "../../store"
 import {createStylesheet} from "../Dialog.styles"
 import BrightnessIcon from "../../assets/svg/brightness.svg"
 import ContrastIcon from "../../assets/svg/contrast.svg"
@@ -19,14 +19,16 @@ import LightnessIcon from "../../assets/svg/lightness.svg"
 import BlurIcon from "../../assets/svg/blur.svg"
 import SharpenIcon from "../../assets/svg/sharpen.svg"
 import PixelateIcon from "../../assets/svg/pixelate.svg"
+import SplatterIcon from "../../assets/svg/splatter.svg"
 import Draggable from "../Draggable"
 
 const FiltersDialog: React.FunctionComponent = () => {
     const {i18n, colors} = useThemeSelector()
+    const {session} = useSessionSelector()
     const {showFilters, brightness, contrast, hue, 
-        saturation, lightness, blur, sharpen, pixelate} = useFilterSelector()
+        saturation, lightness, blur, sharpen, pixelate, splatter} = useFilterSelector()
     const {setShowFilters, setBrightness, setContrast, setHue, 
-        setSaturation, setLightness, setBlur, setSharpen, setPixelate,
+        setSaturation, setLightness, setBlur, setSharpen, setPixelate, setSplatter,
         resetImageFilters} = useFilterActions()
     const styles = createStylesheet(colors)
 
@@ -166,6 +168,23 @@ const FiltersDialog: React.FunctionComponent = () => {
                                 tapToSeek={true}
                             />
                         </View>
+                        {session.showR18 ? 
+                        <View style={styles.row}>
+                            <SplatterIcon width={iconSize} height={iconSize} color={colors.iconColor}/>
+                            <Slider
+                                accessibilityLabel={i18n.filters.splatter}
+                                style={styles.slider}
+                                minimumValue={0}
+                                maximumValue={100}
+                                step={1}
+                                value={splatter}
+                                onValueChange={setSplatter}
+                                minimumTrackTintColor={colors.iconColorGlass}
+                                maximumTrackTintColor="transparent"
+                                thumbTintColor="white"
+                                tapToSeek={true}
+                            />
+                        </View> : null}
                         <View style={styles.bottomRow}>
                             <PressableHaptic onPress={resetImageFilters} style={({pressed}) => [
                                 styles.button, pressed && styles.buttonActive

@@ -81,7 +81,7 @@ const withGridWrapper = (WrappedComponent: React.ForwardRefExoticComponent<GridW
         const {session} = useSessionSelector()
         const {width} = useWindowDimensions()
         const {brightness, contrast, hue, saturation,
-            lightness, blur, sharpen, pixelate} = useFilterSelector()
+            lightness, blur, sharpen, pixelate, splatter} = useFilterSelector()
         const [size, setSize] = useState({width: width / 2, height: width / 2})
         const styles = createStylesheet(colors)
         const [loadedImg, setLoadedImg] = useState("")
@@ -97,7 +97,7 @@ const withGridWrapper = (WrappedComponent: React.ForwardRefExoticComponent<GridW
         const img = functions.link.getThumbnailLink(props.post.images[0], "medium", session)
 
         const filtersOn = functions.image.filtersOn({brightness, contrast, hue,
-            saturation, lightness, blur, sharpen, pixelate})
+            saturation, lightness, blur, sharpen, pixelate, splatter})
 
         useEffect(() => {
             const view = gridRef.current

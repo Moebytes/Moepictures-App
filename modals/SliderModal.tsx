@@ -188,7 +188,7 @@ const SliderModal: React.FunctionComponent<Props> = (props) => {
                     onZoomAfter={(event, gestureState, zoomObj) => {
                         if (itemIndex === index) setZoom(zoomObj.zoomLevel)
                     }}>
-                    <FilterImage size={{width, height}} img={item.image} fit="contain" cache onLoad={onImageLoad}/>
+                    <FilterImage variant="fullscreen" size={{width, height}} img={item.image} fit="contain" cache onLoad={onImageLoad}/>
                 </ReactNativeZoomableView>
             </View>
         )

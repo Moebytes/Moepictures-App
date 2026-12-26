@@ -32,9 +32,9 @@ const AsyncStorage: React.FunctionComponent = () => {
     const {setScroll, setTiling, setImageType, setRatingType, setStyleType,
         setShowChildren, setSizeType, setSortType, setSortReverse} = useSearchActions()
     const {brightness, contrast, hue, saturation, 
-        lightness, blur, sharpen, pixelate} = useFilterSelector()
+        lightness, blur, sharpen, pixelate, splatter} = useFilterSelector()
     const {setBrightness, setContrast, setHue, setSaturation, 
-        setLightness, setBlur, setSharpen, setPixelate} = useFilterActions()
+        setLightness, setBlur, setSharpen, setPixelate, setSplatter} = useFilterActions()
     const {width, height} = useWindowDimensions()
     const [loaded, setLoaded] = useState(false)
     const themeSaveTimeout = useRef<NodeJS.Timeout| null>(null)
@@ -169,7 +169,8 @@ const AsyncStorage: React.FunctionComponent = () => {
             "lightness",
             "blur",
             "sharpen",
-            "pixelate"
+            "pixelate",
+            "splatter"
         ]
 
         const saved = await asyncStorage.getMany(keys)
@@ -199,6 +200,7 @@ const AsyncStorage: React.FunctionComponent = () => {
         if (saved.blur) setBlur(Number(saved.blur))
         if (saved.sharpen) setSharpen(Number(saved.sharpen))
         if (saved.pixelate) setPixelate(Number(saved.pixelate))
+        if (saved.splatter) setSplatter(Number(saved.splatter))
 
         setLoaded(true)
     }
@@ -267,8 +269,9 @@ const AsyncStorage: React.FunctionComponent = () => {
         asyncStorage.setItem("blur", String(blur))
         asyncStorage.setItem("sharpen", String(sharpen))
         asyncStorage.setItem("pixelate", String(pixelate))
+        asyncStorage.setItem("splatter", String(splatter))
     }, [brightness, contrast, hue, saturation, 
-        lightness, blur, sharpen, pixelate])
+        lightness, blur, sharpen, pixelate, splatter])
 
     return null
 }

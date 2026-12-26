@@ -20,7 +20,8 @@ const filterSlice = createSlice({
         lightness: 100,
         blur: 0,
         sharpen: 0,
-        pixelate: 1
+        pixelate: 1,
+        splatter: 0
     },
     reducers: {
         setShowFilters: (state, action) => {state.showFilters = action.payload},
@@ -31,7 +32,8 @@ const filterSlice = createSlice({
         setLightness: (state, action) => {state.lightness = action.payload},
         setBlur: (state, action) => {state.blur = action.payload},
         setSharpen: (state, action) => {state.sharpen = action.payload},
-        setPixelate: (state, action) => {state.pixelate = action.payload}
+        setPixelate: (state, action) => {state.pixelate = action.payload},
+        setSplatter: (state, action) => {state.splatter = action.payload}
     },
     extraReducers: (builder) => {
         builder.addCase(closeAllDialogs, (state) => {
@@ -42,7 +44,7 @@ const filterSlice = createSlice({
 
 const {
     setShowFilters, setBrightness, setContrast, setHue, setSaturation, 
-    setLightness, setBlur, setSharpen, setPixelate
+    setLightness, setBlur, setSharpen, setPixelate, setSplatter
 } = filterSlice.actions
 
 export const useFilterSelector = () => {
@@ -56,7 +58,8 @@ export const useFilterSelector = () => {
         lightness: selector((state) => state.filter.lightness),
         blur: selector((state) => state.filter.blur),
         sharpen: selector((state) => state.filter.sharpen),
-        pixelate: selector((state) => state.filter.pixelate)
+        pixelate: selector((state) => state.filter.pixelate),
+        splatter: selector((state) => state.filter.splatter)
     }
 }
 
@@ -69,6 +72,7 @@ const resetImageFilters = (dispatch: StoreDispatch) => {
     dispatch(setBlur(0))
     dispatch(setSharpen(0))
     dispatch(setPixelate(1))
+    dispatch(setSplatter(0))
 }
 
 export const useFilterActions = () => {
@@ -82,6 +86,7 @@ export const useFilterActions = () => {
         setBlur: (state: number) => dispatch(setBlur(state)),
         setSharpen: (state: number) => dispatch(setSharpen(state)),
         setPixelate: (state: number) => dispatch(setPixelate(state)),
+        setSplatter: (state: number) => dispatch(setSplatter(state)),
         resetImageFilters: () => resetImageFilters(dispatch),
         setShowFilters: (state: boolean) => {
             if (state) dispatch(closeAllDialogs())

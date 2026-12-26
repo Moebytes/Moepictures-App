@@ -68,7 +68,7 @@ const CarouselImage: React.FunctionComponent<Props> = (props) => {
 
             {!loaded && <View style={{position: "absolute", width: "100%", height: "100%"}}/>}
 
-            <FilterImage img={img} size={imageSize}/>
+            <FilterImage img={img} size={imageSize} variant="carousel"/>
         </PressableHaptic>
     )
 }

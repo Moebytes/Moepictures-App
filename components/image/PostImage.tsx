@@ -36,7 +36,7 @@ const PostImage: React.FunctionComponent<Props> = (props) => {
     const {setGroupPostID} = useGroupDialogActions()
     const {setChildPostObj} = usePostDialogActions()
     const {brightness, contrast, hue, saturation, 
-        lightness, blur, sharpen, pixelate} = useFilterSelector()
+        lightness, blur, sharpen, pixelate, splatter} = useFilterSelector()
     const {session} = useSessionSelector()
     const {width} = useWindowDimensions()
     const [size, setSize] = useState({width: 0, height: 0})
@@ -119,7 +119,7 @@ const PostImage: React.FunctionComponent<Props> = (props) => {
         let filename = decodeURIComponent(path.basename(functions.util.pruneURLParams(img)))
 
         if (props.imageRef?.current && functions.image.filtersOn({brightness, contrast, hue, 
-            saturation, lightness, blur, sharpen, pixelate})) {
+            saturation, lightness, blur, sharpen, pixelate, splatter})) {
             const base64 = props.imageRef.current.toDataURL()
             filename = path.basename(filename, path.extname(filename)) + ".png"
             img = await functions.file.saveBase64Image(base64, filename)
@@ -208,7 +208,7 @@ const PostImage: React.FunctionComponent<Props> = (props) => {
                 <View style={[styles.container, {opacity: loaded ? 1 : 0}]}>
                     <View style={size}>
                         <Pressable onLongPress={() => null} onPress={() => !noteMode && setShowFullscreenImage(true)}>
-                            <FilterImage ref={props.imageRef} img={img} size={size} post={props.post}/>
+                            <FilterImage ref={props.imageRef} img={img} size={size} variant="post"/>
                         </Pressable>
                         {loaded && notes.length > 0 &&
                         <View style={[StyleSheet.absoluteFill, {opacity: noteMode ? 1 : 0}]}

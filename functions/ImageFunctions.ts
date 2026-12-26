@@ -166,8 +166,8 @@ export default class ImageFunctions {
     
 
     public static filtersOn = (filters: {brightness: number, contrast: number, hue: number, saturation: number,
-        lightness: number, blur: number, sharpen: number, pixelate: number}) => {
-        let {brightness, contrast, hue, saturation, lightness, blur, sharpen, pixelate} = filters
+        lightness: number, blur: number, sharpen: number, pixelate: number, splatter: number}) => {
+        let {brightness, contrast, hue, saturation, lightness, blur, sharpen, pixelate, splatter} = filters
         if ((brightness !== 100) ||
             (contrast !== 100) ||
             (hue !== 180) ||
@@ -175,7 +175,8 @@ export default class ImageFunctions {
             (lightness !== 100) ||
             (blur !== 0) ||
             (sharpen !== 0) ||
-            (pixelate !== 1)) {
+            (pixelate !== 1) ||
+            (splatter !== 0)) {
                 return true 
             } else {
                 return false

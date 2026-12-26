@@ -6,11 +6,10 @@
 
 import React, {memo, useMemo, useState, useRef, useEffect, forwardRef, useImperativeHandle} from "react"
 import {Canvas, Fill, Image, useCanvasRef, ColorMatrix, SkImage,
-    RuntimeShader, Skia, Blur} from "@shopify/react-native-skia"
+    RuntimeShader, Skia, Blur, ImageFilter, TileMode, Picture, createPicture, BlendMode, PaintStyle, fitRects, ClipOp} from "@shopify/react-native-skia"
 import {Platform, Image as RNImage} from "react-native"
 import {useRoute} from "@react-navigation/native"
 import {useFilterSelector, useThemeSelector} from "../../store"
-import {Post, PostHistory} from "../../types/Types"
 import functions from "../../functions/Functions"
 
 export interface ImageRef {
@@ -23,35 +22,23 @@ interface Props {
     fit?: "cover" | "contain"
     cache?: boolean
     onLoad?: () => void
-    post?: Post | PostHistory
+    variant?: "thumbnail" | "carousel" | "post" | "fullscreen"
 }
 
 const sharpenShader = /*glsl*/`
     uniform shader image;
+    uniform shader blurred;
     uniform float strength;
 
     half4 main(float2 xy) {
-        half4 c = image.eval(xy);
+        half4 color = image.eval(xy);
+        half4 soft = blurred.eval(xy);
 
-        half4 blur =
-            image.eval(xy + float2(-1.0, -1.0)) * 0.0625 +
-            image.eval(xy + float2( 0.0, -1.0)) * 0.125  +
-            image.eval(xy + float2( 1.0, -1.0)) * 0.0625 +
+        half3 difference = color.rgb - soft.rgb * (color.a / max(soft.a, 0.0001));
+        float detail = dot(difference, half3(0.2126, 0.7152, 0.0722));
 
-            image.eval(xy + float2(-1.0,  0.0)) * 0.125  +
-            image.eval(xy + float2( 1.0,  0.0)) * 0.125  +
-                                              c * 0.25   +
-
-            image.eval(xy + float2(-1.0,  1.0)) * 0.0625 +
-            image.eval(xy + float2( 0.0,  1.0)) * 0.125  +
-            image.eval(xy + float2( 1.0,  1.0)) * 0.0625;
-
-        float s = clamp(strength, 0.0, 2.0);
-
-        half3 detail = c.rgb - blur.rgb;
-        half3 outColor = c.rgb + detail * s;
-
-        return half4(clamp(outColor, 0.0, 1.0), c.a);
+        float boost = strength * detail / (1.0 + 4.0 * abs(detail));
+        return half4(clamp(color.rgb + boost, 0.0, color.a), color.a);
     }
 `
 
@@ -119,10 +106,10 @@ export const loadCachedImage = (url: string): Promise<SkImage> => {
 const FilterImage = forwardRef<ImageRef, Props>((props, ref) => {
     const {colors} = useThemeSelector()
     const {brightness, contrast, hue, saturation, 
-        lightness, blur, sharpen, pixelate} = useFilterSelector()
+        lightness, blur, sharpen, pixelate, splatter} = useFilterSelector()
     const [loadedImage, setLoadedImage] = useState<{url: string, image: SkImage} | null>(null)
     const filtersOn = functions.image.filtersOn({brightness, contrast, hue,
-        saturation, lightness, blur, sharpen, pixelate})
+        saturation, lightness, blur, sharpen, pixelate, splatter})
     let {width, height} = props.size ?? {width: 1, height: 1}
     const canvasRef = useCanvasRef()
     const hasLoaded = useRef(false)
@@ -258,6 +245,52 @@ const FilterImage = forwardRef<ImageRef, Props>((props, ref) => {
         ]
     }, [lightness])
 
+    const sharpenFilter = useMemo(() => {
+        if (sharpen <= 0) return null
+        const builder = Skia.RuntimeShaderBuilder(sharpenEffect)
+        builder.setUniform("strength", [sharpen])
+        const blurred = Skia.ImageFilter.MakeBlur(1.5, 1.5, TileMode.Clamp)
+        return Skia.ImageFilter.MakeRuntimeShaderWithChildren(builder, 0, ["image", "blurred"], [null, blurred])
+    }, [sharpen])
+
+    const splatterEffect = useMemo(() => {
+        if (!image || !splatter || width <= 0 || height <= 0) return null
+        const {dst} = fitRects(props.fit ?? "contain",
+            Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(0, 0, width, height))
+        const fullSize = props.variant === "post" || props.variant === "fullscreen"
+        const strokeScale = fullSize ? Math.max(dst.width, dst.height) / 200 : 1
+        const amount = splatter * (props.variant === "carousel" ? 3 : 4)
+        const count = amount + Math.floor(Math.random() * amount)
+
+        return createPicture((canvas) => {
+            canvas.clipRect(dst, ClipOp.Intersect, false)
+            const paint = Skia.Paint()
+            paint.setAntiAlias(true)
+            paint.setStyle(PaintStyle.Stroke)
+            paint.setBlendMode(BlendMode.Plus)
+            paint.setColor(Skia.Color("white"))
+            const path = Skia.PathBuilder.Make()
+            for (let i = 0; i < count; i++) {
+                const x = dst.x + Math.random() * dst.width
+                const y = dst.y + Math.random() * dst.height
+                const length = (50 + Math.random() * 20) * strokeScale
+                const angle1 = (Math.random() - 0.5) * Math.PI
+                const angle2 = (Math.random() - 0.5) * Math.PI
+                const endAngle = (angle1 + angle2) / 2
+
+                path.moveTo(x, y)
+                path.cubicTo(
+                    x + length * Math.cos(angle1), y + length * Math.sin(angle1),
+                    x + length * Math.cos(angle2), y + length * Math.sin(angle2),
+                    x + length * Math.cos(endAngle), y + length * Math.sin(endAngle)
+                )
+                paint.setAlphaf(0.1 + Math.random() * 0.1)
+                paint.setStrokeWidth((1 + Math.random() * 2) * strokeScale)
+                canvas.drawPath(path.detach(), paint)
+            }
+        }, dst)
+    }, [image, width, height, props.fit, props.variant, splatter])
+
     let opaque = route.name === "Post" && Platform.OS === "android"
 
     if (useSkia) {
@@ -271,11 +304,11 @@ const FilterImage = forwardRef<ImageRef, Props>((props, ref) => {
                     <ColorMatrix matrix={saturationMatrix}/>
                     <ColorMatrix matrix={lightnessMatrix}/>
                     <Blur blur={blur} mode="decal"/>
-                    {sharpen > 0 && 
-                    <RuntimeShader source={sharpenEffect} uniforms={{strength: sharpen}}/>}
+                    {sharpenFilter && <ImageFilter filter={sharpenFilter}/>}
                     {pixelate > 1 && 
                     <RuntimeShader source={pixelateEffect} uniforms={{pixelSize: pixelate}}/>}
                 </Image>
+                {splatterEffect && <Picture picture={splatterEffect}/>}
             </Canvas>
         )
     }
