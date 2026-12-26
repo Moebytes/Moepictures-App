@@ -30,6 +30,7 @@ import Groups from "../../components/post/Groups"
 import ActiveFavgroup from "../../components/post/ActiveFavgroup"
 import ArtistWorks from "../../components/post/ArtistWorks"
 import BuyLink from "../../components/post/BuyLink"
+import SourceFile from "../../components/post/SourceFile"
 import CutenessMeter from "../../components/post/CutenessMeter"
 import Commentary from "../../components/post/Commentary"
 import Comments from "../../components/post/Comments"
@@ -275,6 +276,8 @@ const PostScreen: React.FunctionComponent<Props> = ({route}) => {
                   <Groups post={post}/>
                   <CutenessMeter post={post}/>
                   <BuyLink post={post}/>
+                  {post && !historyID && !("historyID" in post) ?
+                  <SourceFile post={post}/> : null}
                   <Commentary post={post}/>
                   <ArtistWorks tag={artistTag}/>
                   <Comments post={post} listRef={ref}/>

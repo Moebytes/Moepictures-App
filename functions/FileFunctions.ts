@@ -85,26 +85,31 @@ export default class FileFunctions {
             png: "image/png",
             gif: "image/gif",
             webp: "image/webp",
-            avif: "image/avif"
+            avif: "image/avif",
+            psd: "image/vnd.adobe.photoshop",
+            zip: "application/zip"
         }
 
-        const ext = path.extname(filename).replace(".", "")
+        const ext = path.extname(filename).slice(1).toLowerCase()
         return mimeTypes[ext] || "application/octet-stream"
     }
 
-    public static saveToFiles = async (img: string, filename: string) => {
-        const dir = Dirs.DocumentDir
-        let dest = `file://${dir}/${filename}`
+    public static saveToFiles = async (source: string, filename: string, headers?: {[key: string]: string}) => {
+        const name = path.basename(filename.replace(/\\/g, "/"))
+        if (!name || name === "." || name === "..") throw new Error("Invalid filename")
 
+        const tempDir = source.startsWith("file://") ? null : `${Dirs.CacheDir}/download-${Math.random()}`
+        const uri = tempDir ? `file://${tempDir}/${encodeURIComponent(name)}` : source
         try {
-            if (!img.startsWith("file://")) {
-                await fs.fetch(img, {path: dest})
-            } else {
-                dest = img
+            if (tempDir) {
+                await fs.mkdir(tempDir)
+                const {ok, getHeader, status} = await fs.fetch(source, {path: uri, headers})
+                if (!ok || getHeader("content-type")?.startsWith("text/html")) throw new Error(`Download failed (${status})`)
             }
-            await saveDocuments({sourceUris: [dest], copy: true, fileName: filename, mimeType: this.getMimeType(filename)})
+            const [result] = await saveDocuments({sourceUris: [uri], copy: true, fileName: name, mimeType: this.getMimeType(name)})
+            if (result.error) throw new Error(result.error)
         } finally {
-            this.deleteLocation(dest)
+            await this.deleteLocation(tempDir ?? source)
         }
     }
 

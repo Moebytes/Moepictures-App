@@ -57,7 +57,9 @@ const NoteRow: React.FunctionComponent<Props> = (props) => {
         }
         for (let i = 0; i < props.note.notes.length; i++) {
             const item = props.note.notes[i]
-            if (item.character) {
+            if (item.svg) {
+                lines.push("SVG")
+            } else if (item.character) {
                 lines.push(`Character -> ${item.characterTag}`)
             } else {
                 lines.push(`${item.transcript || "N/A"} -> ${item.translation || "N/A"}`)
