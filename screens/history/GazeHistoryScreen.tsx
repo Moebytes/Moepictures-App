@@ -12,6 +12,7 @@ import PressableHaptic from "../../ui/PressableHaptic"
 import store, {useThemeSelector, useSessionSelector, useSearchActions, useFlagActions} from "../../store"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
+import SearchSuggestions from "../../components/tooltip/SearchSuggestions"
 import AnimatedHeaderWrapper from "../../components/app/AnimatedHeaderWrapper"
 import GridControls from "../../components/search/GridControls"
 import GazeGrid from "../../components/history/GazeGrid"
@@ -90,6 +91,10 @@ const GazeHistoryScreen: React.FunctionComponent = () => {
                 <TitleBar/>
                 <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
+            <SearchSuggestions text={text} addSuggestion={(suggestion) => {
+                setSearchTags((tags) => [...tags, suggestion.tag])
+                setText("")
+            }}/>
             <GazeGrid query={search} header={headerJSX} tabVisible={tabVisible} setTabVisible={setTabVisible}/>
         </View>
     )

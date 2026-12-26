@@ -12,6 +12,7 @@ import {useThemeSelector, useLayoutSelector, useSearchSelector, useSessionSelect
 import {useSearchNotesInfiniteQuery, useSearchNotesPageQuery} from "../../api"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
+import SearchSuggestions from "../../components/tooltip/SearchSuggestions"
 import TabBar from "../../components/app/TabBar"
 import NoteRow from "../../components/search/NoteRow"
 import PageButtons from "../../components/search/PageButtons"
@@ -126,6 +127,10 @@ const NotesScreen: React.FunctionComponent = () => {
             <TitleBar/>
             <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
+            <SearchSuggestions text={text} addSuggestion={(suggestion) => {
+                setSearchTags((tags) => [...tags, suggestion.tag])
+                setText("")
+            }}/>
             <FlatList
                 ref={ref}
                 style={{flex: 1}}

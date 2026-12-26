@@ -12,6 +12,7 @@ import {useThemeSelector, useLayoutSelector, useSearchSelector, useSessionSelect
 import {useSearchTagsInfiniteQuery, useSearchTagsPageQuery} from "../../api"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
+import SearchSuggestions from "../../components/tooltip/SearchSuggestions"
 import TabBar from "../../components/app/TabBar"
 import TagRow from "../../components/search/TagRow"
 import PageButtons from "../../components/search/PageButtons"
@@ -121,6 +122,10 @@ const TagsScreen: React.FunctionComponent = () => {
             <TitleBar/>
             <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
+            <SearchSuggestions text={text} addSuggestion={(suggestion) => {
+                setSearchTags((tags) => [...tags, suggestion.tag])
+                setText("")
+            }}/>
             <FlatList
                 ref={ref}
                 style={{flex: 1}}

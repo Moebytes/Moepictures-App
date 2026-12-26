@@ -13,6 +13,7 @@ useFlagSelector, useFlagActions, useSearchActions} from "../../store"
 import {useSearchCommentsInfiniteQuery, useSearchCommentsPageQuery} from "../../api"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
+import SearchSuggestions from "../../components/tooltip/SearchSuggestions"
 import TabBar from "../../components/app/TabBar"
 import CommentRow from "../../components/search/CommentRow"
 import PageButtons from "../../components/search/PageButtons"
@@ -149,6 +150,10 @@ const CommentsScreen: React.FunctionComponent = () => {
             <TitleBar/>
             <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
+            <SearchSuggestions text={text} addSuggestion={(suggestion) => {
+                setSearchTags((tags) => [...tags, suggestion.tag])
+                setText("")
+            }}/>
             <FlatList
                 ref={ref}
                 style={{flex: 1}}

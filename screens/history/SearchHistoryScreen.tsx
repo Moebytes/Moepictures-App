@@ -15,6 +15,7 @@ useSearchActions, useFlagActions} from "../../store"
 import {useSearchHistoryInfiniteQuery, useSearchHistoryPageQuery} from "../../api"
 import TitleBar from "../../components/app/TitleBar"
 import SearchBar from "../../components/app/SearchBar"
+import SearchSuggestions from "../../components/tooltip/SearchSuggestions"
 import TabBar from "../../components/app/TabBar"
 import SearchHistoryRow from "../../components/history/SearchHistoryRow"
 import PageButtons from "../../components/search/PageButtons"
@@ -165,6 +166,10 @@ const SearchHistoryScreen: React.FunctionComponent = () => {
             <TitleBar/>
             <SearchBar managedProps={{text, setText, searchTags, setSearchTags, setSearch}}/>
             </AnimatedHeaderWrapper>
+            <SearchSuggestions text={text} addSuggestion={(suggestion) => {
+                setSearchTags((tags) => [...tags, suggestion.tag])
+                setText("")
+            }}/>
             <FlatList
                 ref={ref}
                 style={{flex: 1}}
