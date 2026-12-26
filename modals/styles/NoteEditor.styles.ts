@@ -37,7 +37,7 @@ export const createStylesheet = (colors: ThemeColors) => {
         characterText: {
             fontFamily: fonts.irohamaruMikami,
             fontSize: 16,
-            color: "#f52a9c"
+            color: colors.iconColor
         }
     })
 }
