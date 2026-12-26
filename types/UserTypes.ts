@@ -14,7 +14,7 @@ export type UserUpdateColumns = "username" | "password" | "role" | "ips" |
 "imageHash" | "showR18" | "savedSearches" | "autosearchInterval" | "publicFavorites" | 
 "showRelated" | "lastLogin" | "postCount" | "joinDate" | "forceNoteBubbles" | "globalMusicPlayer" | 
 "blacklist" | "cookieConsent" | "liveModelPreview" | "liveAnimationPreview" | "publicTagFavorites" | 
-"deletedPosts" | "lastNameChange" | "deleted" | "deletionDate" | "themeSettings"
+"deletedPosts" | "lastNameChange" | "deleted" | "deletionDate" | "themeSettings" | "gazeHistory"
 
 export type Require<T> = {
     [K in keyof T]-?: T[K]
@@ -72,6 +72,8 @@ export interface User extends PrunedUser {
     liveAnimationPreview?: boolean
     liveModelPreview?: boolean
     savedSearches?: {[key: string]: string} | null
+    gazeHistory?: string[] | null
+    gazeUpdatedAt?: string | null
     themeSettings?: {[key: string]: string} | null
     blacklist?: string
     showR18?: boolean
@@ -95,6 +97,7 @@ export interface Session extends Require<Omit<User, "password" | "ip">> {
 }
 
 export interface ServerSession extends Partial<Omit<User, "password">> {
+    authenticatedAt?: number
     captchaNeeded?: boolean
     previousCaptchaAnswer?: string
     captchaAnswer?: string
@@ -298,6 +301,7 @@ export type UserPostEndpoint<T extends string> =
     never
 
 export type UserPutEndpoint<T extends string> = 
+    T extends "/api/user/syncgaze" ? {params: {history?: string[], updatedAt: number}, response: {history?: string[], updatedAt: number}} :
     T extends "/api/user/savesearch" ? {params: SaveSearchEditParams, response: string} :
     T extends "/api/user/undelete" ? {params: null, response: string} :
     never

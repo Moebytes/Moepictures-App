@@ -8,14 +8,14 @@ export type Themes =
     | "light"
     | "dark"
 
+export type Languages =
+    | "en"
+    | "ja"
+
 export type Tiling = 
     | "row" 
     | "square" 
     | "column"
-
-export type Languages =
-    | "en"
-    | "ja"
 
 export type PostType =
     | "all"
