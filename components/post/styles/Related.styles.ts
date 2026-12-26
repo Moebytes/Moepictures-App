@@ -36,9 +36,6 @@ export const createStylesheet = (colors: ThemeColors) => {
             fontFamily: fonts.genEiMGothicV2,
             fontSize: 25
         },
-        iconContainer: {
-            marginTop: 0
-        },
         imageContainer: {
             display: "flex",
             flexDirection: "row",

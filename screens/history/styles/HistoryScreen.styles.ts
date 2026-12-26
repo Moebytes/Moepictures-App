@@ -34,6 +34,34 @@ export const createStylesheet = (colors: ThemeColors) => {
             fontSize: 26,
             lineHeight: 30
         },
+        gazeHeader: {
+            flexDirection: "row",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 13,
+            paddingHorizontal: 20,
+            paddingVertical: 10
+        },
+        gazeControls: {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 13
+        },
+        syncButton: {
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 7,
+            backgroundColor: colors.historyColorGlass,
+            borderRadius: 10,
+            gap: 5
+        },
+        syncText: {
+            fontFamily: fonts.tsunagiGothicBlack,
+            fontSize: 17,
+            lineHeight: 22,
+            color: colors.black
+        },
         footer: {
             marginBottom: 10
         }

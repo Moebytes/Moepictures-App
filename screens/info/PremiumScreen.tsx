@@ -20,6 +20,7 @@ import StarIcon from "../../assets/svg/premium-star.svg"
 import UpscaledImagesIcon from "../../assets/svg/waifu2x.svg"
 import ImageFiltersIcon from "../../assets/svg/filters.svg"
 import SearchHistoryIcon from "../../assets/svg/searchhistory.svg"
+import GazeHistoryIcon from "../../assets/svg/gaze.svg"
 import FavoriteGroupsIcon from "../../assets/svg/stargroup.svg"
 import SavedSearchesIcon from "../../assets/svg/savedsearch.svg"
 import AutoSearchIcon from "../../assets/svg/autosearch2.svg"
@@ -185,6 +186,16 @@ const PremiumScreen: React.FunctionComponent = () => {
                         <View style={styles.itemBoxRow}>
                             <Text style={styles.text} selectable uiTextView
                             selectionColor={colors.borderColor}>{i18n.mobilePremium.searchHistory.header}</Text>
+                        </View>
+                    </View>
+                    <View style={styles.itemBox}>
+                        <View style={[styles.itemBoxRow, {backgroundColor: "rgba(224, 199, 255, 0.5)"}]}>
+                            <Text style={[styles.itemBoxTitle, {color: "#7627ff"}]}>{i18n.history.gaze}</Text>
+                            <GazeHistoryIcon width={iconSize} height={iconSize} color={"#7627ff"}/>
+                        </View>
+                        <View style={styles.itemBoxRow}>
+                            <Text style={styles.text} selectable uiTextView
+                            selectionColor={colors.borderColor}>{i18n.mobilePremium.gazeHistory.header}</Text>
                         </View>
                     </View>
                     <View style={styles.itemBox}>

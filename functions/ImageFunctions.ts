@@ -6,12 +6,12 @@
 
 import {Image, ImageSourcePropType} from "react-native"
 import {PostSize, Tiling} from "../types/ParamTypes"
-import type {PostSearch} from "../types/PostTypes"
+import type {Post} from "../types/PostTypes"
 import ImageResizer from "@bam.tech/react-native-image-resizer"
 import functions from "./Functions"
 
 export default class ImageFunctions {
-    public static columnLayout = (posts: readonly PostSearch[], width: number, columns: number, gap = 6) => {
+    public static columnLayout = <T extends Post>(posts: readonly T[], width: number, columns: number, gap = 6) => {
         const tileWidth = Math.max(1, (width - gap * (columns + 1)) / columns)
         const heights = Array<number>(columns).fill(gap)
         const tiles = posts.map((post) => {

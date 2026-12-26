@@ -121,7 +121,7 @@ const SearchBar: React.FunctionComponent<Props> = ({managedProps, ...props}) => 
             setShowTagsSheet(!showTagsSheet)
         } else if (route.name === "Groups") {
             setShowGroupsSheet(!showGroupsSheet)
-        } else if (route.name === "History") {
+        } else if (route.name === "History" || route.name === "GazeHistory") {
             setShowSearchHistorySheet(!showSearchHistorySheet)
         }
     }

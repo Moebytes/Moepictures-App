@@ -11,6 +11,7 @@ import CompareFunctions from "./CompareFunctions"
 import CryptoFunctions from "./CryptoFunctions"
 import DateFunctions from "./DateFunctions"
 import FileFunctions from "./FileFunctions"
+import GazeFunctions from "./GazeFunctions"
 import HTTPFunctions from "./HTTPFunctions"
 import ImageFunctions from "./ImageFunctions"
 import JSXFunctions from "./JSXFunctions"
@@ -37,6 +38,7 @@ export default class Functions {
     public static crypto = CryptoFunctions
     public static date = DateFunctions
     public static file = FileFunctions
+    public static gaze = GazeFunctions
     public static http = HTTPFunctions
     public static image = ImageFunctions
     public static jsx = JSXFunctions

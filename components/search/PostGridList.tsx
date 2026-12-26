@@ -6,17 +6,20 @@
 
 import React, {useMemo, useState} from "react"
 import {FlatList, FlatListProps, View, useWindowDimensions, StyleSheet, ListRenderItem} from "react-native"
-import {PostSearch} from "../../types/PostTypes"
+import {handleGazeIntersect} from "../image/withGridWrapper"
+import {Post} from "../../types/PostTypes"
 import {useSearchSelector} from "../../store"
 import functions from "../../functions/Functions"
-import GridImage from "../image/GridImage"
 
-type Props = FlatListProps<PostSearch> & {
+export type GridRenderItem<T extends Post> = 
+    (info: {item: T, tileSize?: {width: number, height: number}}) => React.ReactElement
+
+type Props<T extends Post> = Omit<FlatListProps<T>, "renderItem"> & {
     ref?: React.Ref<FlatList>
-    onPostPress?: () => void
+    renderItem: GridRenderItem<T>
 }
 
-const PostGridList = (props: Props) => {
+const PostGridList = <T extends Post>(props: Props<T>) => {
     const {tiling, sizeType} = useSearchSelector()
     const window = useWindowDimensions()
     const [width, setWidth] = useState(window.width)
@@ -49,15 +52,15 @@ const PostGridList = (props: Props) => {
     const Header = props.ListHeaderComponent
     const header = React.isValidElement(Header) ? Header : Header ? <Header/> : null
 
-    const renderItem: ListRenderItem<PostSearch> = (info) => {
+    const renderItem: ListRenderItem<T> = (info) => {
         if (!column) {
-            if (columns === 1) return props.renderItem?.(info) ?? null
+            if (columns === 1) return props.renderItem(info)
             const start = info.index * columns
             return (
                 <View style={[{flexDirection: "row"}, props.columnWrapperStyle]}>
-                    {posts.slice(start, start + columns).map((post, index) => (
+                    {posts.slice(start, start + columns).map((post) => (
                         <React.Fragment key={post.postID}>
-                            {props.renderItem?.({...info, item: post, index: start + index})}
+                            {props.renderItem({item: post})}
                         </React.Fragment>
                     ))}
                 </View>
@@ -70,8 +73,7 @@ const PostGridList = (props: Props) => {
                     && tile.y <= offset - gridTop + viewportHeight * 3).map((tile) =>
                     <View key={tile.post.postID} style={{position: "absolute", left: tile.x, top: tile.y,
                         width: tile.width, height: tile.height}}>
-                        <GridImage post={tile.post} tileSize={{width: tile.width, height: tile.height}}
-                            onPress={props.onPostPress}/>
+                        {props.renderItem({item: tile.post, tileSize: {width: tile.width, height: tile.height}})}
                     </View>)}
             </View>
         )
@@ -94,6 +96,7 @@ const PostGridList = (props: Props) => {
                 props.onLayout?.(event)
             }}
             onScroll={(event) => {
+                handleGazeIntersect()
                 const next = event.nativeEvent.contentOffset.y
                 if (Math.abs(next - offset) > viewportHeight / 2) setOffset(next)
                 props.onScroll?.(event)

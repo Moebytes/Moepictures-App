@@ -36,6 +36,7 @@ import FavgroupsScreen from "./screens/search/FavgroupsScreen"
 import FavgroupScreen from "./screens/item/FavgroupScreen"
 import EditFavgroupScreen from "./screens/edit/EditFavgroupScreen"
 import SearchHistoryScreen from "./screens/history/SearchHistoryScreen"
+import GazeHistoryScreen from "./screens/history/GazeHistoryScreen"
 import ProfileScreen from "./screens/settings/ProfileScreen"
 import LanguageScreen from "./screens/settings/LanguageScreen"
 import AppColorScreen from "./screens/settings/AppColorScreen"
@@ -75,6 +76,7 @@ export type StackParamList = {
   EditGroup: {slug: string}
   GroupHistory: {slug: string}
   History: undefined
+  GazeHistory: undefined
   Favgroups: undefined
   Favgroup: {slug: string, username?: string}
   EditFavgroup: {slug: string}
@@ -212,6 +214,7 @@ const App: React.FunctionComponent = () => {
           <Stack.Screen name="Favgroup" component={FavgroupScreen}/>
           <Stack.Screen name="EditFavgroup" component={EditFavgroupScreen}/>
           <Stack.Screen name="History" component={SearchHistoryScreen}/>
+          <Stack.Screen name="GazeHistory" component={GazeHistoryScreen}/>
           <Stack.Screen name="Profile" component={ProfileScreen}/>
           <Stack.Screen name="Language" component={LanguageScreen}/>
           <Stack.Screen name="AppColor" component={AppColorScreen}/>

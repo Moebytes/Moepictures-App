@@ -5,9 +5,9 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 import React, {useState, useEffect, useRef} from "react"
-import {useWindowDimensions} from "react-native"
+import {AppState, useWindowDimensions} from "react-native"
 import Toast from "react-native-toast-message"
-import {useThemeActions, useSessionSelector, useSessionActions, useSearchSelector, 
+import store, {useThemeActions, useSessionSelector, useSessionActions, useSearchSelector,
 useSearchActions, useThemeSelector, useLayoutActions, useCacheActions,
 useFlagActions, useFlagSelector, useFilterSelector, useFilterActions} from "./store"
 import asyncStorage from "@react-native-async-storage/async-storage"
@@ -43,6 +43,17 @@ const AsyncStorage: React.FunctionComponent = () => {
         const isTablet = Math.min(width, height) >= 600
         setTablet(isTablet)
     }, [width, height])
+
+    useEffect(() => {
+        if (!session.username || !session.emailVerified || !permissions.isPremium(session)) return
+        const syncGaze = () => {
+            if (AppState.currentState === "background") return
+            functions.gaze.syncGazeHistory(store.getState)
+        }
+        syncGaze()
+        const timer = setInterval(syncGaze, functions.gaze.syncInterval)
+        return () => clearInterval(timer)
+    }, [session])
 
     const initThemeSettings = async () => {
         if (!session.username) return
