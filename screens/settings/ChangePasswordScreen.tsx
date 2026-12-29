@@ -103,7 +103,7 @@ const ChangePasswordScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowOldPassword(prev => !prev)}>
+                                onPress={() => setShowOldPassword((prev) => !prev)}>
                                 {showOldPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}
@@ -124,7 +124,7 @@ const ChangePasswordScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowNewPassword(prev => !prev)}>
+                                onPress={() => setShowNewPassword((prev) => !prev)}>
                                 {showNewPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}
@@ -145,7 +145,7 @@ const ChangePasswordScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowConfirmNewPassword(prev => !prev)}>
+                                onPress={() => setShowConfirmNewPassword((prev) => !prev)}>
                                 {showConfirmNewPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}

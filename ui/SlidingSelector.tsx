@@ -41,7 +41,7 @@ const SlidingSelector = <T,>(props: Props<T>) => {
     textColor = textColor ?? colors.textColor
     activeTextColor = activeTextColor ?? colors.white
 
-    const selectedIndex = data.findIndex(item => item.value === value)
+    const selectedIndex = data.findIndex((item) => item.value === value)
     const hasSelection = selectedIndex !== -1
     const opacity = useRef(new Animated.Value(hasSelection ? 1 : 0)).current
 

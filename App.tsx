@@ -182,7 +182,7 @@ const App: React.FunctionComponent = () => {
 
     useEffect(() => {
       if (activeFavgroup) {
-        const navPosts = new Set(navigationPosts.map(p => p.postID))
+        const navPosts = new Set(navigationPosts.map((p) => p.postID))
         const notFound = activeFavgroup.posts.some((post) => !navPosts.has(post.postID))
         if (notFound) setActiveFavgroup(null)
       }

@@ -124,7 +124,7 @@ export default class UtilFunctions {
 
     public static removeDuplicates = <T>(array: T[]) => {
         const set = new Set<string>()
-        return array.filter(item => {
+        return array.filter((item) => {
             const serialized = JSON.stringify(item)
             if (set.has(serialized)) {
                 return false

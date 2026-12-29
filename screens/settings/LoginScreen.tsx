@@ -135,7 +135,7 @@ const LoginScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowPassword(prev => !prev)}>
+                                onPress={() => setShowPassword((prev) => !prev)}>
                                 {showPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}

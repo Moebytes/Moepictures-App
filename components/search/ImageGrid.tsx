@@ -165,7 +165,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
         if (gazeSearch && sort === "random") setPage(1)
         setImageSearchFlag(null)
         setRandomPosts([])
-        setRefreshKey(prev => prev + 1)
+        setRefreshKey((prev) => prev + 1)
     }
 
     useEffect(() => {
@@ -184,7 +184,7 @@ const ImageGrid: React.FunctionComponent<Props> = (props) => {
             setRandomGaze(true)
             setPage(1)
             props.ref.current?.scrollToOffset({offset: 0, animated: false})
-            setRefreshKey(prev => prev + 1)
+            setRefreshKey((prev) => prev + 1)
             return
         }
         const result = await functions.http.get("/api/search/posts", {query: search, type: imageType, 

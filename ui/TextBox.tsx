@@ -37,7 +37,7 @@ interface Props {
 }
 
 const TextBox = forwardRef<TextBoxRef, Props>((props, ref) => {
-    const [ignored, forceUpdate] = useReducer(x => x + 1, 0)
+    const [ignored, forceUpdate] = useReducer((x) => x + 1, 0)
     const {i18n, colors} = useThemeSelector()
     const {session} = useSessionSelector()
     const {setEmojiStripVisible} = useLayoutActions()

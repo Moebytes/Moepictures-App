@@ -169,7 +169,7 @@ const SignupScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowPassword(prev => !prev)}>
+                                onPress={() => setShowPassword((prev) => !prev)}>
                                 {showPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}
@@ -190,7 +190,7 @@ const SignupScreen: React.FunctionComponent = () => {
                                 spellCheck={false}/>
 
                             <PressableHaptic style={styles.inputIcon2}
-                                onPress={() => setShowConfirmPassword(prev => !prev)}>
+                                onPress={() => setShowConfirmPassword((prev) => !prev)}>
                                 {showConfirmPassword ? 
                                 <HideIcon width={showIcon} height={showIcon} color={colors.black}/> :
                                 <ShowIcon width={showIcon} height={showIcon} color={colors.black}/>}

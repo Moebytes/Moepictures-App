@@ -21,7 +21,7 @@ const SpoilerText: React.FunctionComponent<Props> = ({children, style}) => {
     const styles = createStylesheet(colors)
 
     return (
-        <Pressable onPress={() => setShown(prev => !prev)}
+        <Pressable onPress={() => setShown((prev) => !prev)}
             style={{backgroundColor: shown ? "transparent" : colors.textColor}}>
             <View style={{opacity: shown ? 1 : 0}} pointerEvents={shown ? "auto" : "none"}
                 accessibilityElementsHidden={!shown} importantForAccessibility={shown ? "auto" : "no-hide-descendants"}>

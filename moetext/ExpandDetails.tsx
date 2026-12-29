@@ -23,7 +23,7 @@ const ExpandDetails: React.FunctionComponent<Props> = ({summary, details, style}
 
     return (
         <View style={styles.container}>
-            <Pressable onPress={() => setOpen(prev => !prev)}
+            <Pressable onPress={() => setOpen((prev) => !prev)}
                 style={({pressed}) => pressed && styles.summaryPressed}>
                 <View style={styles.summary}>
                     <Text style={[style, {fontFamily: styles.summary.fontFamily,

@@ -175,7 +175,7 @@ const PostHistoryScreen: React.FunctionComponent<Props> = ({route}) => {
                 refreshControl={
                     <RefreshControl
                         refreshing={isLoading}
-                        onRefresh={() => setRefreshKey(prev => prev + 1)}
+                        onRefresh={() => setRefreshKey((prev) => prev + 1)}
                         tintColor={colors.iconColor}
                         colors={[colors.iconColor]}
                         progressViewOffset={headerHeight}

@@ -34,7 +34,7 @@ export const useRelatedItems = (props: Props) => {
         setActiveTag(props.tag)
         setFallbackIndex(-1)
         setPage(1)
-        setRefreshKey(prev => prev + 1)
+        setRefreshKey((prev) => prev + 1)
     }, [props.tag])
 
     let initial = tablet ? 15 : 16
@@ -75,7 +75,7 @@ export const useRelatedItems = (props: Props) => {
     const updateFallback = useEffectEvent(() => {
         if (infiniteQuery.isLoading || pageQuery.isLoading) return
         if (!posts?.length && props.fallback && fallbackIndex < props.fallback.length - 1) {
-            setFallbackIndex(prev => prev + 1)
+            setFallbackIndex((prev) => prev + 1)
         }
     })
 

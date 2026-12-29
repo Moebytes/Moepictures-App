@@ -16,7 +16,7 @@ import MiniTextBox, {MiniTextBoxRef} from "../../ui/MiniTextBox"
 import Draggable from "../Draggable"
 
 const EditCommentDialog: React.FunctionComponent = () => {
-    const [ignored, forceUpdate] = useReducer(x => x + 1, 0)
+    const [ignored, forceUpdate] = useReducer((x) => x + 1, 0)
     const {i18n, colors} = useThemeSelector()
     const {session} = useSessionSelector()
     const {editCommentID, editCommentText} = useCommentDialogSelector()

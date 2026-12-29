@@ -18,7 +18,7 @@ import Draggable from "../Draggable"
 import {useInvalidateUser} from "../../api"
 
 const EditBioDialog: React.FunctionComponent = () => {
-    const [ignored, forceUpdate] = useReducer(x => x + 1, 0)
+    const [ignored, forceUpdate] = useReducer((x) => x + 1, 0)
     const {i18n, colors} = useThemeSelector()
     const {session} = useSessionSelector()
     const {showBioDialog} = useMiscDialogSelector()
