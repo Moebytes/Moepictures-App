@@ -4,7 +4,7 @@
  * Licensed under CC BY-NC 4.0. See license.txt for details. *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-import React, { useEffect } from "react"
+import React, {useEffect} from "react"
 import {ScrollView, View, Text, Image, Switch, Linking, StatusBar, Platform} from "react-native"
 import Alert from "@blazejkustra/react-native-alert"
 import PressableHaptic from "../../ui/PressableHaptic"

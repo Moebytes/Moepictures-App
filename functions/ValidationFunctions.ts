@@ -24,13 +24,10 @@ export default class ValidationFunctions {
 
     public static isProfane = (text: string) => {
         const words = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").split(/ +/g)
-        for (const word of words) {
-            for (const badWord of badWords) {
-                if (atob(badWord).length <= word.length 
-                && atob(badWord).includes(word.toLowerCase())) return true
-            }
-        }
-        return false
+        return words.some((word) => badWords.some((badWord) => {
+            const decoded = atob(badWord)
+            return decoded.length <= word.length && decoded.includes(word.toLowerCase())
+        }))
     }
 
     public static validateUsername = (username: string, i18n: typeof enLocale) => {

@@ -58,13 +58,8 @@ const TagsScreen: React.FunctionComponent = () => {
     )
 
     const filterTags = (tags: TagSearch[]) => {
-        let filtered = [] as TagSearch[]
-        for (const tag of tags) {
-            if (!session.username) if (tag.r18) continue
-            if (!functions.post.isR18(ratingType)) if (tag.r18) continue
-            filtered.push(tag)
-        }
-        return filtered
+        const showR18 = session.username && functions.post.isR18(ratingType)
+        return tags.filter((tag) => !tag.r18 || showR18)
     }
 
     const tags = scroll

@@ -92,12 +92,10 @@ const GazeGrid: React.FunctionComponent<Props> = (props) => {
                 const postIDs = missing.slice(i, i + 100)
                 const result = await functions.http.get("/api/posts", {postIDs}, session)
                 if (cancelled) return
-                for (const id of postIDs) {
-                    cache.set(id, null)
-                }
-                for (const post of result) {
+                postIDs.forEach((id) => cache.set(id, null))
+                result.forEach((post) => {
                     if (post.images?.length) cache.set(String(post.postID), post)
-                }
+                })
             }
         }
 
@@ -106,9 +104,9 @@ const GazeGrid: React.FunctionComponent<Props> = (props) => {
             if (cancelled) return
             if (searchHistorySort === "random") {
                 const order = randomOrder.current
-                for (const id of history) {
+                history.forEach((id) => {
                     if (!order.has(id)) order.set(id, Math.random())
-                }
+                })
                 history.sort((a, b) => order.get(a)! - order.get(b)!)
             }
             if (sortReverse) history.reverse()

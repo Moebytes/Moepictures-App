@@ -11,7 +11,7 @@ import {TagCount, Alias, Session} from "../types/Types"
 export default class CacheFunctions {
     public static cachedThumbs = new Map<string, string>()
     private static cachedImages = new Map<string, string>()
-    public static cachedResponses = new Map<string, {data: any, expires: number}>()
+    public static cachedResponses = new Map<string, {data: unknown, expires: number}>()
     private static cachedImageBytes = 0
     private static maxImageCacheBytes = 32 * 1024 * 1024
     public static cacheDuration = 1000
@@ -64,7 +64,7 @@ export default class CacheFunctions {
         }
     }
 
-    public static writeCache = async (key: string, value: any) =>{
+    public static writeCache = async (key: string, value: unknown) => {
         const path = `${Dirs.CacheDir}/${key}.json`
         await fs.writeFile(path, JSON.stringify(value), "utf8")
     }
@@ -74,12 +74,8 @@ export default class CacheFunctions {
         let tags = tagsInput === "all" ? [] : tagsInput
         let tagCountMap = await this.tagCountsCache(session)
         if (!tags.length) tags = Object.keys(tagCountMap)
-        let result = [] as TagCount[]
-        for (const tag of tags) {
-            if (tagCountMap[tag]) result.push(tagCountMap[tag])
-        }
-        result = result.sort((a, b) => b.count > a.count ? 1 : -1)
-        return result
+        const result = tags.map((tag) => tagCountMap[tag]).filter(Boolean)
+        return result.sort((a, b) => b.count > a.count ? 1 : -1)
     }
 
     public static tagCountsCache = async (session: Session) => {
@@ -89,9 +85,9 @@ export default class CacheFunctions {
             return cache
         } else {
             let tagCounts = await functions.http.get("/api/tag/counts", {tags: []}, session)
-            for (const tagCount of tagCounts) {
+            tagCounts.forEach((tagCount) => {
                 tagCountMap[tagCount.tag] = tagCount
-            }
+            })
             this.writeCache("tagCounts", tagCountMap)
             return tagCountMap
         }

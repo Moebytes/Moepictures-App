@@ -98,12 +98,9 @@ export default class PostFunctions {
         const tags = post.tags
         if (!tags?.[0]) return []
         const tagMap = await functions.cache.tagCountsCache(session)
-        let notExists = [] as UploadTag[]
-        for (let i = 0; i < tags.length; i++) {
-            const exists = tagMap[tags[i]]
-            if (!exists) notExists.push({tag: tags[i], description: `${functions.util.toProperCase(tags[i]).replace(/-/g, " ")}.`})
-        }
-        return notExists
+        return tags.filter((tag) => !tagMap[tag]).map<UploadTag>((tag) => ({
+            tag, description: `${functions.util.toProperCase(tag).replace(/-/g, " ")}.`
+        }))
     }
 
     public static imageSourceMap = (post: Post | PostHistory) => {

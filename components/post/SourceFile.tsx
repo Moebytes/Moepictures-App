@@ -37,7 +37,7 @@ const SourceFile: React.FunctionComponent<Props> = (props) => {
         try {
             const downloadLink = functions.util.parseURLParams(`${siteURL}/api/post/sourcefile`, {
                 postID: props.post.postID, filekey: attachment.filekey})
-            const headers: Record<string, string> = {"x-csrf-token": session.csrfToken}
+            const headers: {[key: string]: string} = {"x-csrf-token": session.csrfToken}
             if (functions.http.sessionCookie) headers.cookie = functions.http.sessionCookie
             await functions.file.saveToFiles(downloadLink, attachment.name, headers)
             setShowSavePrompt(true)

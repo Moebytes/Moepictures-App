@@ -81,7 +81,7 @@ const PostsSheet: React.FunctionComponent = () => {
             {name: i18n.tag.all, icon: AllIcon, value: "mobile"},
             {name: i18n.sortbar.type.image, icon: ImageIcon, value: "image"},
             {name: i18n.sortbar.type.comic, icon: ComicIcon, value: "comic"}
-        ] as any
+        ] as const
 
         return (
             <View style={styles.row}>
@@ -101,10 +101,10 @@ const PostsSheet: React.FunctionComponent = () => {
     }
 
     const generateRatingButtons = () => {
-        let ratings = [
+        let ratings: {name: string, icon: typeof AllIcon, value: typeof localRating}[] = [
             {name: i18n.tag.all, icon: AllIcon, value: "all"},
             {name: i18n.sortbar.rating.cute, icon: CuteIcon, value: "cute"}
-        ] as any[]
+        ]
 
         if (session.username) {
             ratings.push(
@@ -116,7 +116,7 @@ const PostsSheet: React.FunctionComponent = () => {
         let redRatings = [
             {name: i18n.sortbar.rating.allL, icon: AllIcon, value: "all+l"},
             {name: i18n.sortbar.rating.lewd, icon: LewdIcon, value: "lewd"}
-        ] as any
+        ] as const
 
         return (
             <>
@@ -157,22 +157,22 @@ const PostsSheet: React.FunctionComponent = () => {
             {name: i18n.sortbar.style["2d"], icon: $2DIcon, value: "2d"},
             {name: i18n.sortbar.style["3d"], icon: $3DIcon, value: "3d"},
             {name: i18n.sortbar.style.chibi, icon: ChibiIcon, value: "chibi"}
-        ] as any
+        ] as const
 
         let postStyles2 = [
             {name: i18n.sortbar.style.pixel, icon: PixelIcon, value: "pixel"},
             {name: i18n.sortbar.style.daki, icon: DakiIcon, value: "daki"}
-        ] as any
+        ] as const
 
         let bluePostStyles = [
             {name: i18n.sortbar.style.allS, icon: AllIcon, value: "all+s"},
             {name: i18n.sortbar.style.promo, icon: PromoIcon, value: "promo"},
             {name: i18n.sortbar.style.sketch, icon: SketchIcon, value: "sketch"}
-        ] as any
+        ] as const
 
         let bluePostStyles2 = [
             {name: i18n.sortbar.style.lineart, icon: LineartIcon, value: "lineart"}
-        ] as any
+        ] as const
 
         return (
             <>

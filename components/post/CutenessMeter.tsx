@@ -20,7 +20,7 @@ interface Props {
     post?: PostFull | PostHistory
 }
 
-let cutenessTimer = null as any
+let cutenessTimer: ReturnType<typeof setTimeout> | undefined
 
 const CutenessMeter: React.FunctionComponent<Props> = (props) => {
     const {session} = useSessionSelector()

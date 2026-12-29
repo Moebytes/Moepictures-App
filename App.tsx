@@ -124,8 +124,11 @@ const App: React.FunctionComponent = () => {
       const handleURL = (event: {url: string}) => 
           functions.handleAppLink(event.url, navigationRef.current!)
 
-      Linking.getInitialURL().then((url) => url && 
-        functions.handleAppLink(url, navigationRef.current!))
+      const handleInitialURL = async () => {
+        const url = await Linking.getInitialURL()
+        if (url) handleURL({url})
+      }
+      handleInitialURL()
 
       const sub = Linking.addEventListener("url", handleURL)
 

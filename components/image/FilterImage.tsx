@@ -70,7 +70,7 @@ export const getCachedImage = (url: string) => {
     return cached.image
 }
 
-export const loadCachedImage = (url: string): Promise<SkImage> => {
+export const loadCachedImage = (url: string) => {
     const cached = getCachedImage(url)
     if (cached) return Promise.resolve(cached)
     const request = pending.get(url)
@@ -78,7 +78,8 @@ export const loadCachedImage = (url: string): Promise<SkImage> => {
 
     const loading = async () => {
         try {
-            const buffer = await functions.http.fetch(url).then((r) => r.arrayBuffer())
+            const response = await functions.http.fetch(url)
+            const buffer = await response.arrayBuffer()
             const image = Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(new Uint8Array(buffer)))
             if (!image) throw new Error("Unable to decode")
 
@@ -134,7 +135,8 @@ const FilterImage = forwardRef<ImageRef, Props>((props, ref) => {
                 if (props.cache) {
                     image = await loadCachedImage(props.img)
                 } else {
-                    const buffer = await functions.http.fetch(props.img).then((r) => r.arrayBuffer())
+                    const response = await functions.http.fetch(props.img)
+                    const buffer = await response.arrayBuffer()
                     image = Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(new Uint8Array(buffer)))
                 }
                 if (!cancelled && image) setLoadedImage({url: props.img, image})

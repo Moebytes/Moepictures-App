@@ -157,11 +157,7 @@ const GroupScreen: React.FunctionComponent<Props> = ({route}) => {
 
     const commitReorder = () => {
         if (!group) return
-        let posts = [] as {postID: string, order: number}[]
-        for (let i = 0; i < orderedPosts.length; i++) {
-            const item = orderedPosts[i]
-            posts.push({postID: item.postID, order: i + 1})
-        }
+        const posts = orderedPosts.map((item, index) => ({postID: item.postID, order: index + 1}))
         functions.http.put("/api/group/reorder", {slug: group.slug, posts}, session)
         setReorderState(false)
         invalidateGroups()

@@ -55,7 +55,7 @@ const CaptchaDialog: React.FunctionComponent = () => {
             setIgnored(false)
             onClose()
             setError("")
-        } catch (err: any) {
+        } catch {
             let errMsg = i18n.dialogs.captcha.error
             setError(errMsg)
             await functions.timeout(2000)

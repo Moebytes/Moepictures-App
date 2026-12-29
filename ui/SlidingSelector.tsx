@@ -11,7 +11,7 @@ import {createStylesheet} from "./styles/SlidingSelector.styles"
 import PressableHaptic from "./PressableHaptic"
 
 type Props<T> = {
-    data: {name: string, value: T, icon?: React.FunctionComponent<{width: number, height: number, color: string}>}[]
+    data: readonly {name: string, value: T, icon?: React.FunctionComponent<{width: number, height: number, color: string}>}[]
     value: T,
     onChange: (value: T) => void
     inactiveColor?: string
@@ -46,7 +46,7 @@ const SlidingSelector = <T,>(props: Props<T>) => {
     const opacity = useRef(new Animated.Value(hasSelection ? 1 : 0)).current
 
     useEffect(() => {
-        const index = data.findIndex((item: any) => item.value === value)
+        const index = data.findIndex((item) => item.value === value)
 
         if (index === -1) {
             return Animated.timing(opacity, {
@@ -109,7 +109,7 @@ const SlidingSelector = <T,>(props: Props<T>) => {
 
             jsx.push(
                 <PressableHaptic
-                    key={item.value as any}
+                    key={String(item.value)}
                     onPress={() => onChange(item.value)}
                     onLayout={onLayout}
                     style={[styles.button, {paddingHorizontal: paddingHorizontal ?? language === "ja" ? 8 : (Platform.OS === "android" ? 14 : 17)}]}>

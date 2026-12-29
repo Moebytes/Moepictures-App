@@ -8,7 +8,7 @@ import React, {useEffect, useState, useRef} from "react"
 import {ScrollView, View, Text, TextInput, Animated, StatusBar} from "react-native"
 import {useNavigation, RouteProp} from "@react-navigation/native"
 import Toast from "react-native-toast-message"
-import PagerView from "react-native-pager-view"
+import PagerView, {PagerViewOnPageSelectedEvent} from "react-native-pager-view"
 import {StackParamList} from "../../App"
 import {useGetTagQuery, useInvalidateTag, useInvalidateTags} from "../../api"
 import PressableHaptic from "../../ui/PressableHaptic"
@@ -128,7 +128,7 @@ const EditTagScreen: React.FunctionComponent<Props> = ({route}) => {
         pagerRef.current?.setPage(index)
     }
 
-    const onPageSelected = (event: any) => {
+    const onPageSelected = (event: PagerViewOnPageSelectedEvent) => {
         const index = event.nativeEvent.position
         const value = pages[index]?.value
         if (value) setPage(value)

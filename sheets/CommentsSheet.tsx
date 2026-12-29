@@ -52,7 +52,7 @@ const CommentsSheet: React.FunctionComponent = () => {
         let sortOptions = [
             {name: i18n.sort.date, value: "date"},
             {name: i18n.sort.random, value: "random"}
-        ] as any
+        ] as const
 
         return (
             <View style={styles.row}>

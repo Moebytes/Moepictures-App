@@ -31,15 +31,16 @@ const customFetch: BaseQueryFn<QueryArgs, unknown, {message: string}> = async (a
     }
 }
 
-const getNextPageParam = (lastPage: any, allPages: any[], 
+const getNextPageParam = (lastPage: object[], allPages: unknown[],
     lastPageParam: PageParams, allPageParams: PageParams[]) => {
     const nextOffset = lastPageParam.offset + lastPageParam.limit
     
     let countKeys = ["tagCount", "groupCount", "commentCount", 
         "noteCount", "historyCount", "requestCount", "postCount"]
-    const countKey = countKeys.find((key) => lastPage[0]?.[key] !== undefined)
+    const firstPage = lastPage[0] as {[key: string]: unknown}
+    const countKey = countKeys.find((key) => firstPage?.[key] !== undefined)
 
-    const total = Number(countKey ? lastPage[0][countKey] : lastPage.length)
+    const total = Number(countKey ? firstPage[countKey] : lastPage.length)
 
     if (!lastPage || total < lastPageParam.limit) {
         return undefined
@@ -48,7 +49,7 @@ const getNextPageParam = (lastPage: any, allPages: any[],
     return {...lastPageParam, offset: nextOffset}
 }
 
-const getPreviousPageParam = (firstPage: any, allPages: any[], 
+const getPreviousPageParam = (firstPage: unknown, allPages: unknown[],
     firstPageParam: PageParams, allPageParams: PageParams[]) => {
     const prevOffset = firstPageParam.offset - firstPageParam.limit
 

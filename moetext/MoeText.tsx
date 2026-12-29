@@ -18,14 +18,14 @@ import FavivonLink from "./FaviconLink"
 import Link from "./Link"
 import React from "react"
 
-type MoeTextNode = {
+interface MoeTextNode {
     kind: "format" | "color" | "details" | "code" | "link" | "url"
     value: string
     children: (string | MoeTextNode)[]
     summary?: (string | MoeTextNode)[]
 }
 
-type OpenSegment = {
+interface OpenSegment {
     opener: string
     closer: string
     node: MoeTextNode
@@ -551,7 +551,7 @@ export default class MoeText {
         const styles = createStylesheet(colors)
         type Item = {text: any, type?: string, jsx: any}
 
-        const formatStyles: Record<string, TextStyle> = {
+        const formatStyles: {[key: string]: TextStyle} = {
             "**": {...styles.boldText, fontWeight: "bold"},
             "//": {...styles.italicText, fontStyle: "italic"},
             "__": {textDecorationLine: "underline"},

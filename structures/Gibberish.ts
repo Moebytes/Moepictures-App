@@ -23,38 +23,19 @@ const characterCounter = (str: string) => {
     return count > 3 ? true : false
 }
 
+const acceptedChars = "abcdefghijklmnopqrstuvwxyz "
+const positions: {[key: string]: number} = {}
+acceptedChars.split("").forEach((char, index) => {
+    positions[char] = index
+})
 
-let accepted_chars = "abcdefghijklmnopqrstuvwxyz "
-
-let pos = {} as {[key: string]: number}
-
-for (let i = 0; i < accepted_chars.length; i++) {
-    pos[accepted_chars[i]] = i
-}
-
-function normalize(line: string) {
-    var arr = line.toLowerCase().split("")
-    return arr.filter(function(item) {
-        return accepted_chars.indexOf(item) > -1
-    });
-}
-
-function averageTransitionProbability(line: string, log_prob_matrix: any) {
-    let log_prob = 1.0
-    let transition_ct = 0
-
-    var filtered_line = normalize(line)
-    var a = false as any
-
-    for (var b in filtered_line) {
-        if (a !== false) {
-            log_prob += log_prob_matrix[pos[a]][pos[filtered_line[b]]]
-            transition_ct += 1
-        }
-        a = filtered_line[b]
+const averageTransitionProbability = (line: string, logProbMatrix: number[][]) => {
+    const chars = line.toLowerCase().split("").filter((char) => acceptedChars.includes(char))
+    let logProb = 1
+    for (let i = 1; i < chars.length; i++) {
+        logProb += logProbMatrix[positions[chars[i - 1]]][positions[chars[i]]]
     }
-
-    return Math.exp(log_prob / (transition_ct || 1))
+    return Math.exp(logProb / Math.max(chars.length - 1, 1))
 }
 
 const detectGibberish = (line: string) => {

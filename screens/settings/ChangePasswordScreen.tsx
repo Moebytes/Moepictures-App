@@ -55,7 +55,7 @@ const ChangePasswordScreen: React.FunctionComponent = () => {
             navigation.navigate("Profile", undefined, {pop: true})
             Toast.show({text1: i18n.pages.changePassword.submitHeading})
             setError("")
-        } catch (err: any) {
+        } catch {
             let errMsg = i18n.pages.changePassword.error
             setError(errMsg)
             await functions.timeout(2000)

@@ -38,21 +38,22 @@ const SortDialog: React.FunctionComponent = () => {
     const generateOptions = () => {
         let jsx = [] as React.ReactElement[]
 
-        let sortModes = [
+        const modes = [
             "random", "date", "posted", "bookmarks", "favorites", "popularity",
             "cuteness", "variants", "parent", "child", "groups", "tagcount", "filesize",
             "aspectRatio", "hidden", "locked", "private"
         ] as const
+        let sortModes = [...modes]
 
         if (!session.username) {
-            sortModes = functions.util.removeItem(sortModes as any, "bookmarks") as any
-            sortModes = functions.util.removeItem(sortModes as any, "favorites") as any
+            sortModes = functions.util.removeItem(sortModes, "bookmarks")
+            sortModes = functions.util.removeItem(sortModes, "favorites")
         }
 
         if (!permissions.isMod(session)) {
-            sortModes = functions.util.removeItem(sortModes as any, "hidden") as any
-            sortModes = functions.util.removeItem(sortModes as any, "locked") as any
-            sortModes = functions.util.removeItem(sortModes as any, "private") as any
+            sortModes = functions.util.removeItem(sortModes, "hidden")
+            sortModes = functions.util.removeItem(sortModes, "locked")
+            sortModes = functions.util.removeItem(sortModes, "private")
         }
 
         for (let i = 0; i < sortModes.length; i++) {

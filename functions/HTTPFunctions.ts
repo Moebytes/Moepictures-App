@@ -81,9 +81,9 @@ export default class HTTPFunctions {
             const bytes = new Uint8Array(arrayBuffer)
             let text = ""
 
-            for (let i = 0; i < bytes.length; i++) {
-                text += String.fromCharCode(bytes[i])
-            }
+            bytes.forEach((byte) => {
+                text += String.fromCharCode(byte)
+            })
 
             text = decodeURIComponent(escape(text))
             return JSON.parse(text)
@@ -100,8 +100,8 @@ export default class HTTPFunctions {
 
     public static getBuffer = async (link: string, headers?: {[key: string]: string}) => {
         try {
-            let buffer = await this.fetch(link, headers).then((r) => r.arrayBuffer())
-            return buffer
+            const response = await this.fetch(link, headers)
+            return await response.arrayBuffer()
         } catch {
             return new ArrayBuffer(0)
         }
@@ -150,7 +150,7 @@ export default class HTTPFunctions {
                 text = JSON.parse(text)
             } catch {}
             return text as PostEndpoint<T>["response"]
-        } catch (err: any) {
+        } catch (err) {
             return Promise.reject(err)
         }
     }
@@ -167,7 +167,7 @@ export default class HTTPFunctions {
                 text = JSON.parse(text)
             } catch {}
             return text as PostEndpoint<T>["response"]
-        } catch (err: any) {
+        } catch (err) {
             return Promise.reject(err)
         }
     }
@@ -185,7 +185,7 @@ export default class HTTPFunctions {
                 text = JSON.parse(text)
             } catch {}
             return text as PutEndpoint<T>["response"]
-        } catch (err: any) {
+        } catch (err) {
             return Promise.reject(err)
         }
     }
@@ -203,7 +203,7 @@ export default class HTTPFunctions {
                 text = JSON.parse(text)
             } catch {}
             return text as DeleteEndpoint<T>["response"]
-        } catch (err: any) {
+        } catch (err) {
             return Promise.reject(err)
         }
     }

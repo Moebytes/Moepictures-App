@@ -60,15 +60,7 @@ const TagFavoritesSheet: React.FunctionComponent = () => {
     }
 
     const append = (tag: string) => {
-        let searchTags = [] as string[]
-
-        if (tag === "all") {
-            for (const favoriteTag of favoriteTags) {
-                searchTags.push(`+${favoriteTag.tag}`)
-            }
-        } else {
-            searchTags.push(`+${tag}`)
-        }
+        const searchTags = tag === "all" ? favoriteTags.map((item) => `+${item.tag}`) : [`+${tag}`]
 
         setSearchTags(searchTags)
         setSearch(searchTags.join(" "))

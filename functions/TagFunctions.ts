@@ -16,22 +16,16 @@ export default class TagFunctions {
             taggedPosts = await functions.http.get("/api/posts", 
             {postIDs: posts.map((p) => p.postID).slice(0, 20)}, session)
         }
-        let uniqueTags = new Set<string>()
-        for (let i = 0; i < taggedPosts.length; i++) {
-            for (let j = 0; j < taggedPosts[i].tags.length; j++) {
-                uniqueTags.add(taggedPosts[i].tags[j])
-            }
-        }
-        const uniqueTagArray = Array.from(uniqueTags)
+        const uniqueTagArray = Array.from(new Set(taggedPosts.flatMap((post) => post.tags)))
         let result = await functions.cache.sortedTagCounts(uniqueTagArray.slice(0, 300), session)
-        for (let i = 0; i < uniqueTagArray.length; i++) {
-            const found = result.find((r: any) => r.tag === uniqueTagArray[i])
-            if (!found) result.push({tag: uniqueTagArray[i], count: "0", type: "tag", 
+        uniqueTagArray.forEach((tag) => {
+            const found = result.find((r) => r.tag === tag)
+            if (!found) result.push({tag, count: "0", type: "tag",
                 image: "", imageHash: "", hidden: false, r18: false, social: "", twitter: "",
                 website: "", fandom: "", wikipedia: ""})
-        }
-        let characterTags = result.filter((t: any) => t.type === "character")
-        let seriesTags = result.filter((t: any) => t.type === "series")
+        })
+        let characterTags = result.filter((t) => t.type === "character")
+        let seriesTags = result.filter((t) => t.type === "series")
         return isBanner ? [...seriesTags, ...characterTags] : result
     }
 
@@ -114,7 +108,11 @@ export default class TagFunctions {
       
         const remainingTags = rawTags.replace(groupRegex, "").trim().split(/\s+/)
         const soloTags = [] as string[]
-        remainingTags.forEach((tag) => {if (tag) {tags.add(tag); soloTags.push(tag)}})
+        remainingTags.forEach((tag) => {
+            if (!tag) return
+            tags.add(tag)
+            soloTags.push(tag)
+        })
         if (tagGroups.length && soloTags.length) tagGroups.push({name: "Tags", tags: soloTags})
 
         return {tagGroups, tags: Array.from(tags)}

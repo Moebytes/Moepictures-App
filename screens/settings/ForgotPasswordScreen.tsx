@@ -40,7 +40,7 @@ const ForgotPasswordScreen: React.FunctionComponent = () => {
             navigation.navigate("Profile", undefined, {pop: true})
             Toast.show({text1: i18n.pages.forgotPassword.submitHeading})
             setError("")
-        } catch (err: any) {
+        } catch {
             setError(i18n.pages.forgotPassword.error)
             await functions.timeout(2000)
             setError("")

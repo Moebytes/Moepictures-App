@@ -152,8 +152,9 @@ export default class ImageFunctions {
         return new Promise<{width: number, height: number, size: number}>(async (resolve) => {
             Image.getSize(image, async (width: number, height: number) => {
                 try {
-                    const r = await functions.http.fetch(image).then((r) => r.blob())
-                    const size = r.size
+                    const response = await functions.http.fetch(image)
+                    const blob = await response.blob()
+                    const size = blob.size
                     resolve({width, height, size})
                 } catch {
                     resolve({width, height, size: 0})

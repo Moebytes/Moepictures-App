@@ -52,7 +52,7 @@ const GroupsSheet: React.FunctionComponent = () => {
             {name: i18n.sort.date, value: "date"},
             {name: i18n.sort.random, value: "random"},
             {name: i18n.sort.posts, value: "posts"}
-        ] as any
+        ] as const
 
         return (
             <View style={styles.row}>

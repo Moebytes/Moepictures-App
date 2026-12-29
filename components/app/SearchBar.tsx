@@ -36,7 +36,9 @@ const SearchBar: React.FunctionComponent<Props> = ({managedProps, ...props}) => 
     const {colors} = useThemeSelector()
     const {session} = useSessionSelector()
     let {text, search, searchTags} = useSearchSelector()
-    let {setText, setFocused, setSearchTags, setSearch} = useSearchActions()
+    const searchActions = useSearchActions()
+    const {setFocused} = searchActions
+    const {setText, setSearchTags, setSearch} = managedProps ?? searchActions
     const {searchScrollFlag} = useFlagSelector()
     const {setRandomSearchFlag, setSearchScrollFlag} = useFlagActions()
     const {showCommentsSheet, showNotesSheet, showSearchHistorySheet,
@@ -53,10 +55,7 @@ const SearchBar: React.FunctionComponent<Props> = ({managedProps, ...props}) => 
 
     if (managedProps) {
         text = managedProps.text
-        setText = managedProps.setText as any
         searchTags = managedProps.searchTags
-        setSearchTags = managedProps.setSearchTags as any
-        setSearch = managedProps.setSearch as any
     }
 
     useEffect(() => {

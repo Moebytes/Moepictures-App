@@ -349,7 +349,8 @@ const TagScreen: React.FunctionComponent<Props> = ({route}) => {
                     image = ["delete"]
                 } else {
                     const imageLink = functions.link.getTagLink(historyTag)
-                    const arrayBuffer = await fetch(imageLink).then((r) => r.arrayBuffer())
+                    const response = await fetch(imageLink)
+                    const arrayBuffer = await response.arrayBuffer()
                     const bytes = new Uint8Array(arrayBuffer)
                     image = Object.values(bytes)
                 }

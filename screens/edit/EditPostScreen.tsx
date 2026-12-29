@@ -8,7 +8,7 @@ import React, {useEffect, useState, useRef} from "react"
 import {ScrollView, View, Text, TextInput, Animated, StatusBar, KeyboardAvoidingView} from "react-native"
 import {useNavigation, RouteProp} from "@react-navigation/native"
 import Toast from "react-native-toast-message"
-import PagerView from "react-native-pager-view"
+import PagerView, {PagerViewOnPageSelectedEvent} from "react-native-pager-view"
 import {StackParamList} from "../../App"
 import {useGetPostQuery, useInvalidatePost} from "../../api"
 import PressableHaptic from "../../ui/PressableHaptic"
@@ -201,7 +201,7 @@ const EditPostScreen: React.FunctionComponent<Props> = ({route}) => {
         pagerRef.current?.setPage(index)
     }
 
-    const onPageSelected = (event: any) => {
+    const onPageSelected = (event: PagerViewOnPageSelectedEvent) => {
         const index = event.nativeEvent.position
         const value = pages[index]?.value
         if (value) setPage(value)
@@ -248,7 +248,7 @@ const EditPostScreen: React.FunctionComponent<Props> = ({route}) => {
         let types = [
             {name: i18n.sortbar.type.image, icon: ImageIcon, value: "image"},
             {name: i18n.sortbar.type.comic, icon: ComicIcon, value: "comic"}
-        ] as any
+        ] as const
 
         return (
             <View style={styles.row}>
@@ -272,11 +272,11 @@ const EditPostScreen: React.FunctionComponent<Props> = ({route}) => {
             {name: i18n.sortbar.rating.cute, icon: CuteIcon, value: "cute"},
             {name: i18n.sortbar.rating.sexy, icon: SexyIcon, value: "sexy"},
             {name: i18n.sortbar.rating.erotic, icon: EroticIcon, value: "erotic"}
-        ] as any
+        ] as const
 
         let redRatings = [
             {name: i18n.sortbar.rating.lewd, icon: LewdIcon, value: "lewd"}
-        ] as any
+        ] as const
 
         return (
             <>
@@ -316,18 +316,18 @@ const EditPostScreen: React.FunctionComponent<Props> = ({route}) => {
             {name: i18n.sortbar.style["2d"], icon: $2DIcon, value: "2d"},
             {name: i18n.sortbar.style["3d"], icon: $3DIcon, value: "3d"},
             {name: i18n.sortbar.style.chibi, icon: ChibiIcon, value: "chibi"}
-        ] as any
+        ] as const
 
         let postStyles2 = [
             {name: i18n.sortbar.style.pixel, icon: PixelIcon, value: "pixel"},
             {name: i18n.sortbar.style.daki, icon: DakiIcon, value: "daki"}
-        ] as any
+        ] as const
 
         let bluePostStyles = [
             {name: i18n.sortbar.style.promo, icon: PromoIcon, value: "promo"},
             {name: i18n.sortbar.style.sketch, icon: SketchIcon, value: "sketch"},
             {name: i18n.sortbar.style.lineart, icon: LineartIcon, value: "lineart"}
-        ] as any
+        ] as const
 
         return (
             <>

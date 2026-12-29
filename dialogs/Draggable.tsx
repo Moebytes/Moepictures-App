@@ -10,7 +10,7 @@ import {Animated, PanResponder, ViewProps, StyleProp, ViewStyle} from "react-nat
 interface Props extends Omit<ViewProps, "children"> {
     children: React.ReactNode | ((panHandlers: ReturnType<PanResponder["create"]>["panHandlers"]) => React.ReactNode)
     style?: StyleProp<ViewStyle>
-    resetKey?: any
+    resetKey?: unknown
 }
 
 const Draggable: React.FC<Props> = ({children, style, resetKey, ...props}) => {

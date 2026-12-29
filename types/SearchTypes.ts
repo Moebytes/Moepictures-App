@@ -9,7 +9,7 @@ TagSort, TagType, GroupSort, PostSearch, TagCount, CommentSearch, NoteSearch,
 TagCategorySearch, TagSearch, GroupSearch, ThreadSearch, MessageSearch, Post, 
 Report} from "./Types"
 
-export type PostSearchParams = {
+export interface PostSearchParams {
     query?: string
     type?: PostType
     rating?: PostRating
@@ -22,14 +22,14 @@ export type PostSearchParams = {
     favoriteMode?: boolean
 }
 
-export type CommentSearchParams = {
+export interface CommentSearchParams {
     query?: string
     sort?: CommentSort
     offset?: number
     limit?: number
 }
 
-export type CategorySearchParams = {
+export interface CategorySearchParams {
     query?: string
     rating?: PostRating
     sort?: CategorySort
@@ -37,7 +37,7 @@ export type CategorySearchParams = {
     limit?: number
 }
 
-export type TagSearchParams = {
+export interface TagSearchParams {
     query?: string
     sort?: TagSort
     type?: TagType
@@ -45,7 +45,7 @@ export type TagSearchParams = {
     limit?: number
 }
 
-export type GroupSearchParams = {
+export interface GroupSearchParams {
     query?: string
     sort?: GroupSort
     rating?: PostRating
@@ -53,7 +53,7 @@ export type GroupSearchParams = {
     limit?: number
 }
 
-export type MessageSearchParams = {
+export interface MessageSearchParams {
     query?: string
     hideSystem?: boolean
     sort?: CommentSort

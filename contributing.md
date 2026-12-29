@@ -185,3 +185,16 @@ x.map(test => test.name)
 // ✓ Good
 x.map((test) => test.name)
 ```
+
+**17. Handling JSX arrays** \
+In `generateJSX` functions that return JSX arrays, use a loop and `push()` to add elements.
+
+```tsx
+const generateJSX = () => {
+    let jsx = [] as React.ReactElement[]
+    for (const item of items) {
+        jsx.push(<Item item={item}/>)
+    }
+    return jsx
+}
+```

@@ -57,13 +57,13 @@ const TagsSheet: React.FunctionComponent = () => {
             {name: i18n.sort.random, value: "random"},
             {name: i18n.sort.alphabetic, value: "alphabetic"},
             {name: i18n.sort.posts, value: "posts"}
-        ] as any
+        ] as const
 
         let sortOptions2 = [
             {name: i18n.sort.image, value: "image"},
             {name: i18n.sort.aliases, value: "aliases"},
             {name: i18n.sort.length, value: "length"}
-        ] as any
+        ] as const
 
         return (
             <>
@@ -104,19 +104,19 @@ const TagsSheet: React.FunctionComponent = () => {
             {name: i18n.tag.character, value: "character"},
             {name: i18n.tag.series, value: "series"},
             {name: i18n.tag.meta, value: "meta"}
-        ] as any
+        ] as const
 
         let categories2 = [
             {name: i18n.tag.appearance, value: "appearance"},
             {name: i18n.tag.outfit, value: "outfit"},
             {name: i18n.tag.accessory, value: "accessory"},
             {name: i18n.tag.action, value: "action"}
-        ] as any
+        ] as const
 
         let categories3 = [
             {name: i18n.tag.scenery, value: "scenery"},
             {name: i18n.tag.tag, value: "tag"}
-        ] as any
+        ] as const
 
         return (
             <>

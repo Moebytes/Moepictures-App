@@ -17,7 +17,7 @@ export default class Decryption {
         return Buffer.from(arrayBuffer)
     }
 
-    public static decryptAPI = (data: any, privateKey: string, serverPublicKey: string, session: ServerSession) => {
+    public static decryptAPI = (data: unknown, privateKey: string, serverPublicKey: string, session: ServerSession) => {
         return data
     }
 
@@ -25,7 +25,8 @@ export default class Decryption {
         if (permissions.noEncryption(session)) return link
         if (link.includes("/unverified")) return link
         if (functions.file.isVideo(link)) return link
-        const buffer = await functions.http.fetch(link).then((r) => r.arrayBuffer())
+        const response = await functions.http.fetch(link)
+        const buffer = await response.arrayBuffer()
         if (!functions.crypto.isEncrypted(buffer, link)) return link
         try {
             let decrypted = Decryption.decrypt(buffer, privateKey, serverPublicKey, session)
@@ -38,7 +39,8 @@ export default class Decryption {
      }
 
      public static decryptedBuffer = async (link: string, privateKey: string, serverPublicKey: string, session: ServerSession) => {
-        const buffer = await functions.http.fetch(link).then((r) => r.arrayBuffer())
+        const response = await functions.http.fetch(link)
+        const buffer = await response.arrayBuffer()
         if (permissions.noEncryption(session)) return buffer
         if (link.includes("/unverified")) return buffer
         if (functions.file.isVideo(link)) return buffer

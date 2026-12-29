@@ -212,10 +212,11 @@ const AsyncStorage: React.FunctionComponent = () => {
     }
 
     useEffect(() => {
-        Promise.allSettled([
-            restoreSettings(), 
-            setSessionCookie()
-        ]).then(() => setStartupReady(true))
+        const startup = async () => {
+            await Promise.allSettled([restoreSettings(), setSessionCookie()])
+            setStartupReady(true)
+        }
+        startup()
     }, [])
 
     useEffect(() => {

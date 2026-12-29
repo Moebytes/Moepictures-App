@@ -8,10 +8,7 @@ import enLocale from "../assets/locales/en.json"
 
 export default class UtilFunctions {
     public static arrayIncludes = (str: string | undefined, arr: string[]) => {
-        for (let i = 0; i < arr.length; i++) {
-            if (str?.includes(arr[i])) return true
-        }
-        return false
+        return arr.some((item) => str?.includes(item))
     }
 
     public static parseURLParams = (url: string, params?: object | null) => {
@@ -35,9 +32,9 @@ export default class UtilFunctions {
         const [baseUrl, hash] = url.split("#")
         const obj = new URL(baseUrl)
     
-        for (const [key, value] of Object.entries(params)) {
+        Object.entries(params).forEach(([key, value]) => {
             if (typeof value !== "undefined") obj.searchParams.set(key, value.toString())
-        }
+        })
 
         const query = obj.searchParams.toString()
         let base = obj.pathname.endsWith("/") ? obj.pathname.slice(0, -1) : obj.pathname
@@ -68,7 +65,7 @@ export default class UtilFunctions {
         return Number(text)
     }
 
-    public static alphaNumeric(str: string) {
+    public static alphaNumeric = (str: string) => {
         for (let i = 0; i < str.length; i++) {
           const code = str.charCodeAt(i)
           if (!(code > 47 && code < 58) && // 0-9
@@ -88,10 +85,10 @@ export default class UtilFunctions {
             quot: "\"",
             lt  : "<",
             gt  : ">"
-        } as any
-        return encodedString.replace(regex, function(match, entity) {
+        } as {[key: string]: string}
+        return encodedString.replace(regex, (match, entity: string) => {
             return translate[entity]
-        }).replace(/&#(\d+);/gi, function(match, numStr) {
+        }).replace(/&#(\d+);/gi, (match, numStr: string) => {
             const num = parseInt(numStr, 10)
             return String.fromCharCode(num)
         })

@@ -22,7 +22,8 @@ export default class ByteFunctions {
     }
 
     public static fetchDataURL = async (url: string) => {
-        const blob = await fetch(url).then((r) => r.blob())
+        const response = await fetch(url)
+        const blob = await response.blob()
         return new Promise<string>((resolve) => {
             const reader = new FileReader()
             reader.onloadend = () => resolve(reader.result as string)
