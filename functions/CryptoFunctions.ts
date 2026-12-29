@@ -11,6 +11,8 @@ import {Session} from "../types/Types"
 import path from "path"
 
 export default class CryptoFunctions {
+    private static pendingImages = new Map<string, Promise<string>>()
+
     public static isEncrypted = (buffer: ArrayBuffer | Buffer, link: string) => {
         const result = functions.byte.bufferFileType(buffer)
         if (result.length) {
@@ -24,17 +26,24 @@ export default class CryptoFunctions {
         return true
     }
 
-    public static decryptItem = async (img: string, session: Session, cacheKey?: string) => {
+    public static decryptItem = async (img: string, session: Session, cacheKey = img) => {
         if (permissions.noEncryption(session)) return img
-        let privateKey = await functions.http.updateClientKeys(session)
-        let serverPublicKey = await functions.http.updateServerKey(session)
-
-        if (!cacheKey) cacheKey = img
         const cached = functions.cache.getImageCache(cacheKey)
         if (cached) return cached
-        if (functions.file.isVideo(img)) {
-            return img
+        if (functions.file.isVideo(img)) return img
+        let pending = this.pendingImages.get(cacheKey)
+        if (!pending) {
+            pending = this.loadItem(img, session, cacheKey).finally(() => {
+                this.pendingImages.delete(cacheKey)
+            })
+            this.pendingImages.set(cacheKey, pending)
         }
+        return pending
+    }
+
+    private static loadItem = async (img: string, session: Session, cacheKey: string) => {
+        const privateKey = await functions.http.updateClientKeys(session)
+        const serverPublicKey = await functions.http.updateServerKey(session)
         let isAnimatedWebP = false
         let isAnimatedPNG = false
         let arrayBuffer = null as ArrayBuffer | null

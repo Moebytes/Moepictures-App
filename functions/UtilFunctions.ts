@@ -5,6 +5,7 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 import enLocale from "../assets/locales/en.json"
+import {siteURL} from "../ui/site"
 
 export default class UtilFunctions {
     public static arrayIncludes = (str: string | undefined, arr: string[]) => {
@@ -13,7 +14,7 @@ export default class UtilFunctions {
 
     public static parseURLParams = (url: string, params?: object | null) => {
         if (!params) return url
-        const parsed = new URL(url)
+        const parsed = url.startsWith("http") ? new URL(url) : new URL(url, siteURL)
         Object.entries(params).forEach(([key, value]) => {
             parsed.searchParams.delete(key)
             if (value === undefined || value === null) return
@@ -27,21 +28,15 @@ export default class UtilFunctions {
         return parsed.toString()
     }
 
-    public static appendURLParams = (url: string, params: {[key: string]: string | boolean | undefined}) => {
+    public static appendURLParams = (url: string, params: {[key: string]: string | boolean | null | undefined}) => {
         if (!url) return ""
         const [baseUrl, hash] = url.split("#")
         const obj = new URL(baseUrl)
     
-        Object.entries(params).forEach(([key, value]) => {
-            if (typeof value !== "undefined") obj.searchParams.set(key, value.toString())
-        })
-
-        const query = obj.searchParams.toString()
-        let base = obj.pathname.endsWith("/") ? obj.pathname.slice(0, -1) : obj.pathname
-        if (obj.origin) base = obj.origin + base
-        const link = query ? `${base}?${query}` : base
-
-        return hash ? `${baseUrl}#${hash.split("?")[0]}?${query}` : link
+        for (const [key, value] of Object.entries(params)) {
+            if (value !== undefined && value !== null) obj.searchParams.set(key, value.toString())
+        }
+        return hash ? `${baseUrl}#${hash.split("?")[0]}?${obj.searchParams.toString()}` : obj.toString()
     }
 
     public static pruneURLParams = (url: string) => {
@@ -137,7 +132,6 @@ export default class UtilFunctions {
             if (link.includes("pximg.net")) return "Pximg"
             if (link.includes("pbs.twimg")) return "Twimg"
             const domain = new URL(link).hostname.replace("www.", "").split(".")?.[0] || ""
-            if (domain.toLowerCase() === "yande") return "Yandere"
             return this.toProperCase(domain)
         } catch {
             return i18n.labels.unknown || "Unknown"

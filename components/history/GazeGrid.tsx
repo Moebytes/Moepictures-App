@@ -60,7 +60,7 @@ const GazeGrid: React.FunctionComponent<Props> = (props) => {
 
     useEffect(() => {
         if (!focused) return
-        functions.gaze.syncGazeHistory(store.getState)
+        functions.gaze.syncGazeHistory(store.getState, true)
         return functions.gaze.subscribe((username) => {
             if (username === session.username) setRefreshKey((prev) => prev + 1)
         })

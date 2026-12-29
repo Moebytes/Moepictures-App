@@ -41,7 +41,7 @@ export default class PostFunctions {
     }
 
     public static generateSlug = (name: string) => {
-        let slug = String(name).trim().toLowerCase().replace(/\s+/g, "-").replace(/\//g, "").replace(/\\\\/g, "")
+        let slug = String(name).trim().toLowerCase().replace(/\s+/g, "-").replace(/\//g, "").replace(/\\/g, "")
         slug = slug.replace(/#/g, "")
         slug = slug.replace(/\?/g, "")
         slug = slug.replace(/&/g, "")
@@ -62,7 +62,8 @@ export default class PostFunctions {
             let directLink = typeof image === "string" ? "" : image.directLink
 
             let buffer = await functions.http.getBuffer(functions.util.appendURLParams(imgLink, {upscaled: false}), {"x-force-upscale": "false"})
-            let upscaledBuffer = await functions.http.getBuffer(functions.util.appendURLParams(upscaledImgLink, {upscaled: true}), {"x-force-upscale": "true"})
+            const upscaledBuffer = post.hasUpscaled === false ? null :
+                await functions.http.getBuffer(functions.util.appendURLParams(upscaledImgLink, {upscaled: true}), {"x-force-upscale": "true"})
 
             if (buffer.byteLength) {
                 let ext = path.extname(imgLink)
@@ -76,7 +77,7 @@ export default class PostFunctions {
                 images.push({link, ext: ext.replace(".", ""), width, height, size, duration, thumbnail, thumbnailExt, altSource,
                 directLink, originalLink: imgLink, bytes: Object.values(new Uint8Array(decrypted)), name: path.basename(imgLink)})
             }
-            if (upscaledBuffer.byteLength) {
+            if (upscaledBuffer?.byteLength) {
                 let upscaledExt = path.extname(upscaledImgLink)
                 let upscaledLink = await functions.crypto.decryptItem(upscaledImgLink, session)
                 if (!upscaledLink.includes(upscaledExt)) upscaledLink += `#${upscaledExt}`

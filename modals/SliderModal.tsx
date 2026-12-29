@@ -16,6 +16,7 @@ import {useNavigationPagination} from "../components/search/useNavigationPaginat
 import {createStylesheet} from "./styles/SliderModal.styles"
 import FilterImage, {loadCachedImage} from "../components/image/FilterImage"
 import functions from "../functions/Functions"
+import permissions from "../structures/Permissions"
 import {PostFull, Post, PostHistory, Image as VariantImage} from "../types/Types"
 
 interface Props {
@@ -125,7 +126,9 @@ const SliderModal: React.FunctionComponent<Props> = (props) => {
     }
     
     useEffect(() => {
-        if (visible && showFullscreenImage && post) functions.gaze.saveGazeHistory([post.postID], session)
+        if (visible && showFullscreenImage && post && permissions.isPremium(session)) {
+            functions.gaze.saveGazeHistory(post.postID, session)
+        }
     }, [visible, showFullscreenImage, post?.postID, session.username])
 
     const saveHistory = async () => {

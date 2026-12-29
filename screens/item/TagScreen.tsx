@@ -433,7 +433,8 @@ const TagScreen: React.FunctionComponent<Props> = ({route}) => {
                     {historyBarJSX()}
                     <View style={styles.rowContainer}>
                         {tag.image && <Image style={styles.image} src={functions.link.getTagLink(tag)}/>}
-                        <Text style={[styles.tag, {color: functions.tag.getTagColor(tag, colors)}]}>
+                        <Text style={[styles.tag, {color: functions.tag.getTagColor(tag, colors),
+                            textDecorationLine: tag.banned ? "line-through" : "none"}]}>
                             {getTagName()}
                         </Text>
                         {socialIcons()}

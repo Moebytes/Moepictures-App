@@ -19,6 +19,8 @@ export const noRotation = {
     actionTagColor: "#ff8e2b",
     sceneryTagColor: "#2b6aff",
     tagColor: "#641fff",
+    bannedTagColor: "#c10b2f",
+    r18TagColor: "#c51446",
 
     artistTagColorGlass: "rgba(255, 25, 148, 0.41)",
     characterTagColorGlass: "rgba(255, 28, 230, 0.41)",

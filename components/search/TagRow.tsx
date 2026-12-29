@@ -92,7 +92,8 @@ const TagRow: React.FunctionComponent<Props> = (props) => {
             <View style={styles.tagContainer}>
                 {props.tag.image && <Image style={styles.image} src={functions.link.getTagLink(props.tag)}/>}
                 <Pressable onPress={() => navigation.navigate("Tag", {name: props.tag.tag})}>
-                    <Text style={{...styles.tag, color: functions.tag.getTagColor(props.tag, colors)}}>
+                    <Text style={{...styles.tag, color: functions.tag.getTagColor(props.tag, colors),
+                        textDecorationLine: props.tag.banned ? "line-through" : "none"}}>
                         {props.tag.tag.replace(/-/g, " ")}
                     </Text>
                 </Pressable>

@@ -25,20 +25,9 @@ export default class LinkFunctions {
 
     public static getThumbnailLink = (image: Image, sizeType: string, session: Session, forceLive?: boolean) => {
         if (!image.thumbnail && !image.filename) return ""
-        let originalFilename = `${image.postID}-${image.order}-${encodeURIComponent(image.filename)}`
+        let originalFilename = `${image.postID}-${image.order}-${image.filename}`
         let filename = image.thumbnail || originalFilename
         if (forceLive) return this.getImageLink(image, false)
-        if (image.type === "image" || image.type === "comic") {
-            if (sizeType === "massive") {
-                return this.getImageLink(image, false)
-            }
-        }
-        if (image.type === "animation" || image.type === "video") {
-            if (session.liveAnimationPreview && !functions.file.isZip(originalFilename)) return this.getImageLink(image, false)
-        }
-        if (image.type === "model" || image.type === "live2d") {
-            if (session.liveModelPreview) return this.getImageLink(image, false)
-        }
         if (image.thumbLink) return image.thumbLink
         const link = `${siteURL}/thumbnail/${image.type}/${encodeURIComponent(filename)}`
         return functions.util.appendURLParams(link, {hash: image.pixelHash})
@@ -135,19 +124,14 @@ export default class LinkFunctions {
 
     public static getPostImage = async (partialPost: Post | PostHistory, index: number, 
         session: Session, upscaled?: boolean) => {
-        const cacheKey = `${partialPost.postID}:${index}`
-
-        if (this.postImageCache.has(cacheKey)) {
-            return this.postImageCache.get(cacheKey)!
-        }
-
-        let image = partialPost.images[index]
-        if (upscaled && partialPost.upscaledImages?.length) image = partialPost.upscaledImages[index]
-
+        const image = (upscaled && partialPost.upscaledImages?.[index]) || partialPost.images[index]
         if (typeof image === "string") {
             if (image.startsWith("history/post")) return `${siteURL}/${image}`
             if (image.startsWith("http") && new URL(image).searchParams.has("hash")) return image
         }
+
+        const cacheKey = `${partialPost.postID}:${index}:${Boolean(upscaled)}`
+        if (this.postImageCache.has(cacheKey)) return this.postImageCache.get(cacheKey)!
         let post = await functions.http.get("/api/post", {postID: partialPost.postID}, session)
         if (!post) return ""
         const img = this.getImageLink(post.images[index], upscaled)

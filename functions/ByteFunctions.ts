@@ -83,7 +83,7 @@ export default class ByteFunctions {
                     let headers = {"Content-Type": "multipart/form-data", 
                         "x-csrf-token": session.csrfToken, "cookie": cookie}
 
-                    await ReactNativeBlobUtil.fetch("POST", `${siteURL}/api/post/image-chunk`, 
+                    const upload = await ReactNativeBlobUtil.fetch("POST", `${siteURL}/api/post/image-chunk`,
                         headers, [
                             {name: "bytes", 
                             filename: "chunk.bin", 
@@ -92,7 +92,9 @@ export default class ByteFunctions {
 
                             {name: "metadata", data: JSON.stringify(metadata)}
                     ])
-
+                    const status = upload.info().status
+                    if (status < 200 || status >= 300) throw new Error(await upload.text())
+                    delete chunk.bytes
                 } finally {
                     await ReactNativeBlobUtil.fs.unlink(path).catch(() => null)
                 }

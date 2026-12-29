@@ -31,6 +31,7 @@
     "@shopify/react-native-skia": "github:Moestash/react-native-skia",
     "common-tags": "^1.8.2",
     "fast-clone": "^1.5.13",
+    "fflate": "^0.8.4",
     "magic-bytes.js": "^1.13.0",
     "path-browserify": "^1.0.1",
     "pixiv.ts": "^0.8.9",

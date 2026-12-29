@@ -46,12 +46,12 @@ const AsyncStorage: React.FunctionComponent = () => {
 
     useEffect(() => {
         if (!session.username || !session.emailVerified || !permissions.isPremium(session)) return
-        const syncGaze = () => {
+        const syncGaze = (force = false) => {
             if (AppState.currentState === "background") return
-            functions.gaze.syncGazeHistory(store.getState)
+            functions.gaze.syncGazeHistory(store.getState, force).catch(console.error)
         }
-        syncGaze()
-        const timer = setInterval(syncGaze, functions.gaze.syncInterval)
+        syncGaze(true)
+        const timer = setInterval(syncGaze, 60 * 1000)
         const subscription = AppState.addEventListener("change", (state) => {
             if (state === "active") syncGaze()
         })

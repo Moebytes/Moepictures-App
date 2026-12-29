@@ -13,12 +13,12 @@ import {Session} from "../types/Types"
 interface GazeSyncState {
     history: string[]
     pending: string[]
-    sending?: string[]
+    clear?: boolean
+    lastSync?: number
 }
 
 export default class GazeFunctions {
     public static syncInterval = 5 * 60 * 1000
-    private static syncQueue = Promise.resolve()
     private static queue = Promise.resolve()
     private static listeners = new Set<(username: string) => void>()
 
@@ -31,7 +31,12 @@ export default class GazeFunctions {
     private static readSyncState = async (key: string): Promise<GazeSyncState> => {
         const saved = await asyncStorage.getItem(key)
         const stored = saved ? JSON.parse(saved) : null
-        return Array.isArray(stored?.pending) ? stored : {history: [], pending: []}
+        if (!Array.isArray(stored?.pending)) return {history: [], pending: []}
+        if (stored.sending) {
+            stored.pending = this.merge(stored.pending, stored.sending)
+            delete stored.sending
+        }
+        return stored
     }
 
     private static merge = (first: string[], second: string[]) => {
@@ -48,19 +53,19 @@ export default class GazeFunctions {
     }
 
     public static getGazeHistory = async (session: Session) => {
-        if (!session.username || !permissions.isPremium(session)) return []
+        if (!session.username) return []
         const key = `gazeHistory:${session.username}`
         const syncState = await this.enqueue(() => this.readSyncState(key))
         return syncState.history
     }
 
-    public static saveGazeHistory = async (postIDs: string[], session: Session) => {
-        if (!session.username || !permissions.isPremium(session) || !postIDs.length) return
+    public static saveGazeHistory = async (postIDs: string | string[], session: Session) => {
+        if (!session.username || !postIDs.length) return
         const key = `gazeHistory:${session.username}`
 
         return this.enqueue(async () => {
             const state = await this.readSyncState(key)
-            const views = postIDs.map(String)
+            const views = Array.isArray(postIDs) ? postIDs.map(String) : [String(postIDs)]
             const history = this.merge(views, state.history)
             const pending = this.merge(views, state.pending)
             await this.writeSyncState(key, {...state, history, pending})
@@ -74,30 +79,18 @@ export default class GazeFunctions {
         const key = `gazeHistory:${session.username}`
         const current = () => getState().session.session.username === session.username
 
-        const sync = this.syncQueue.then(async () => {
+        return this.enqueue(async () => {
+            const state = await this.readSyncState(key)
+            const lastSync = Date.now()
+            if (!current() || (!force && lastSync - (state.lastSync ?? 0) < this.syncInterval)) return
+            const synced = await functions.http.put("/api/user/syncgaze", {history: state.pending, clear: state.clear}, session)
             if (!current()) return
-            const upload = force || !/(?:^|\s)gaze:/i.test(getState().search.search)
-            const history = upload ? await this.enqueue(async () => {
-                const state = await this.readSyncState(key)
-                const history = this.merge(state.pending, state.sending ?? [])
-                if (history.length) await this.writeSyncState(key, {...state, pending: [], sending: history})
-                return history
-            }) : []
-            if (!current()) return
-            const synced = await functions.http.put("/api/user/syncgaze", {history}, session)
-
-            await this.enqueue(async () => {
-                if (!current()) return
-                const state = await this.readSyncState(key)
-                const pending = upload ? state.pending : this.merge(state.pending, state.sending ?? [])
-                const history = this.merge(pending, synced.history.map(String))
-                await this.writeSyncState(key, {history, pending})
-                if (history.length !== state.history.length || history.some((id, i) => id !== state.history[i])) {
-                    this.listeners.forEach((listener) => listener(session.username))
-                }
-            })
+            const history = synced.history.map(String)
+            await this.writeSyncState(key, {history, pending: [], lastSync})
+            if (state.clear || state.pending.length || history.length !== state.history.length ||
+                history.some((id, i) => id !== state.history[i])) {
+                this.listeners.forEach((listener) => listener(session.username))
+            }
         })
-        this.syncQueue = sync.catch(() => {})
-        return sync
     }
 }

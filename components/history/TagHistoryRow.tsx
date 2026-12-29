@@ -384,7 +384,8 @@ const TagHistoryRow: React.FunctionComponent<Props> = (props) => {
         <View style={styles.container}>
             <Pressable style={styles.imageContainer} onPress={onPress}>
                 {img ? <FilterImage img={img} size={size}/> : null}
-                <Text style={[styles.title, {color: functions.tag.getTagColor(props.history, colors)}]}>{functions.util.toProperCase(props.history.key.replace(/-/g, " "))}</Text>
+                <Text style={[styles.title, {color: functions.tag.getTagColor(props.history, colors),
+                    textDecorationLine: props.history.banned ? "line-through" : "none"}]}>{functions.util.toProperCase(props.history.key.replace(/-/g, " "))}</Text>
                 <View style={[styles.rowContainer, {marginTop: 20}]}>{socialIcons()}</View>
             </Pressable>
             <View style={styles.textContainer}>

@@ -5,16 +5,17 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 import functions from "./Functions"
-import {TagCount, TagSearch, Tag, UploadTag, TagHistory, Session, PostFull, Post, MiniTagGroup, TagGroupCategory, PostHistory} from "../types/Types"
+import {TagCount, TagSearch, Tag, UploadTag, TagHistory, Session, PostFull, Post, MiniTagGroup,
+    TagGroupCategory, PostHistory, MiniTag} from "../types/Types"
 import {ThemeColors} from "../ui/colors"
 
 export default class TagFunctions {
-    public static parseTags = async (posts: PostFull[], session: Session, isBanner?: boolean) => {
+    public static parseTags = async (posts: Post[], session: Session, isBanner?: boolean) => {
         if (!posts.length) return []
         let taggedPosts = posts.filter((p) => p.hasOwnProperty("tags")) as PostFull[]
         if (!taggedPosts.length) {
-            taggedPosts = await functions.http.get("/api/posts", 
-            {postIDs: posts.map((p) => p.postID).slice(0, 20)}, session)
+            taggedPosts = await functions.http.get("/api/posts",
+                {postIDs: posts.map((p) => p.postID).slice(0, 20)}, session)
         }
         const uniqueTagArray = Array.from(new Set(taggedPosts.flatMap((post) => post.tags)))
         let result = await functions.cache.sortedTagCounts(uniqueTagArray.slice(0, 300), session)
@@ -24,9 +25,10 @@ export default class TagFunctions {
                 image: "", imageHash: "", hidden: false, r18: false, social: "", twitter: "",
                 website: "", fandom: "", wikipedia: ""})
         })
+        let artistTags = result.filter((t) => t.type === "artist")
         let characterTags = result.filter((t) => t.type === "character")
         let seriesTags = result.filter((t) => t.type === "series")
-        return isBanner ? [...seriesTags, ...characterTags] : result
+        return isBanner ? [...artistTags, ...seriesTags, ...characterTags] : result
     }
 
     public static tagCategories = async (parsedTags: string[] | TagCount[] | Tag[] | undefined, session: Session) => {
@@ -184,7 +186,9 @@ export default class TagFunctions {
         return colors.tagColorGlass
     }
 
-    public static getTagColor = (tag: TagSearch | Tag | TagHistory, colors: ThemeColors) => {
+    public static getTagColor = (tag: TagSearch | Tag | TagHistory | MiniTag | TagCount, colors: ThemeColors) => {
+        if ("banned" in tag && tag.banned) return colors.bannedTagColor
+        if ("r18" in tag && tag.r18) return colors.r18TagColor
         if (tag.type === "artist") return colors.artistTagColor
         if (tag.type === "character") return colors.characterTagColor
         if (tag.type === "series") return colors.seriesTagColor

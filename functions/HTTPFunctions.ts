@@ -7,8 +7,9 @@
 import functions from "./Functions"
 import asyncStorage from "@react-native-async-storage/async-storage"
 import decryption from "../structures/Decryption"
+import {gunzipSync} from "fflate"
 import {Platform} from "react-native"
-import {GetEndpoint, PostEndpoint, PutEndpoint, DeleteEndpoint, Session} from "../types/Types"
+import {GetEndpoint, PostEndpoint, PutEndpoint, DeleteEndpoint, Session, PostSearchParams} from "../types/Types"
 import {siteURL} from "../ui/site"
 
 export default class HTTPFunctions {
@@ -78,14 +79,7 @@ export default class HTTPFunctions {
         if (!arrayBuffer?.byteLength) return
 
         try {
-            const bytes = new Uint8Array(arrayBuffer)
-            let text = ""
-
-            bytes.forEach((byte) => {
-                text += String.fromCharCode(byte)
-            })
-
-            text = decodeURIComponent(escape(text))
+            const text = Buffer.from(arrayBuffer).toString("utf8")
             return JSON.parse(text)
         } catch {
             return null
@@ -110,26 +104,49 @@ export default class HTTPFunctions {
     public static get = async <T extends string>(endpoint: T, params: GetEndpoint<T>["params"], session: Session) => {
         const privateKey = await this.updateClientKeys(session)
         const publicKey = await this.updateServerKey(session)
-        const headers = {"x-csrf-token": session.csrfToken} as {[key: string]: string}
-        if (this.sessionCookie) headers["cookie"] = this.sessionCookie
+        const headers = {"x-csrf-token": session.csrfToken}
+
+        const cacheKey = JSON.stringify([session.username, endpoint, params])
+        const cacheable = endpoint !== "/api/user/session" && (params as PostSearchParams)?.sort !== "random"
+        if (cacheable) {
+            const cachedResponse = functions.cache.cachedResponses.get(cacheKey)
+            if (cachedResponse && Date.now() < cachedResponse.expires) {
+                return cachedResponse.data as GetEndpoint<T>["response"]
+            } else {
+                functions.cache.cachedResponses.delete(cacheKey)
+            }
+        }
 
         try {
-            let parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
-            let response = await window.fetch(parsedURL, {headers, credentials: "include"})
+            const parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
+            const response = await this.fetch(parsedURL, headers)
             this.updateSessionCookie(response)
 
             if (response.status === 404) throw new Error("404")
             if (response.status === 403) throw new Error("403")
             if (!response.ok) throw new Error(await response.text())
 
-            let arrayBuffer = await response.clone().arrayBuffer()
+            const arrayBuffer = await response.arrayBuffer()
+
+            if (response.headers.get("X-Encrypted-Content-Encoding") === "gzip") {
+                const compressed = decryption.decryptAPI(arrayBuffer, privateKey, publicKey, session)
+                if (!compressed?.byteLength) throw new Error("Failed to decrypt gzip response")
+                const data = JSON.parse(Buffer.from(gunzipSync(compressed)).toString("utf8"))
+                if (cacheable) functions.cache.cachedResponses.set(cacheKey, {data, expires: Date.now() + functions.cache.cacheDuration})
+                return data as GetEndpoint<T>["response"]
+            }
+
             const json = functions.http.arrayBufferToJSON(arrayBuffer)
-            if (json !== null) return json as GetEndpoint<T>["response"]
-            
+            if (json !== null) {
+                if (cacheable) functions.cache.cachedResponses.set(cacheKey, {data: json, expires: Date.now() + functions.cache.cacheDuration})
+                return json as GetEndpoint<T>["response"]
+            }
+
             let decrypted = decryption.decryptAPI(arrayBuffer, privateKey, publicKey, session)?.toString()
             try {
                 decrypted = JSON.parse(decrypted!)
             } catch {}
+            if (cacheable) functions.cache.cachedResponses.set(cacheKey, {data: decrypted, expires: Date.now() + functions.cache.cacheDuration})
             return decrypted as GetEndpoint<T>["response"]
         } catch (err: any) {
             if (err.message.includes("No public key")) this.refreshKeys()
@@ -146,6 +163,7 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
+            if (endpoint !== "/api/client-key" && endpoint !== "/api/server-key") functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -156,13 +174,15 @@ export default class HTTPFunctions {
     }
 
     public static postForm = async <T extends string>(endpoint: T, data: PostEndpoint<T>["params"], session: Session) => {
-        const headers = {"Content-Type": "application/json", "x-csrf-token": session.csrfToken} as {[key: string]: string}
+        const headers = {"x-csrf-token": session.csrfToken} as {[key: string]: string}
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
         try {
             let body = data as FormData
-            let response = await fetch(endpoint, {method: "POST", headers, credentials: "include", body})
+            let response = await fetch(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
+            this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
+            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -181,6 +201,7 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
+            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -199,6 +220,7 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
+            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}

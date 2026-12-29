@@ -8,7 +8,14 @@ import {Dirs, FileSystem as fs} from "react-native-file-access"
 import functions from "./Functions"
 import {TagCount, Alias, Session} from "../types/Types"
 
+interface TagCountCache {
+    scope: string
+    expires: number
+    tags: {[key: string]: TagCount}
+}
+
 export default class CacheFunctions {
+    private static tagCountRequests = new Map<string, Promise<{[key: string]: TagCount}>>()
     public static cachedThumbs = new Map<string, string>()
     private static cachedImages = new Map<string, string>()
     public static cachedResponses = new Map<string, {data: unknown, expires: number}>()
@@ -79,23 +86,37 @@ export default class CacheFunctions {
     }
 
     public static tagCountsCache = async (session: Session) => {
-        let tagCountMap = {} as {[key: string]: TagCount}
-        const cache = await this.readCache<{[key: string]: TagCount}>("tagCounts")
-        if (cache && Object.keys(cache).length) {
-            return cache
-        } else {
-            let tagCounts = await functions.http.get("/api/tag/counts", {tags: []}, session)
-            tagCounts.forEach((tagCount) => {
-                tagCountMap[tagCount.tag] = tagCount
-            })
-            this.writeCache("tagCounts", tagCountMap)
-            return tagCountMap
+        const scope = session.username || ""
+        const pending = this.tagCountRequests.get(scope)
+        if (pending) return pending
+
+        const request = async () => {
+            const cache = await this.readCache<TagCountCache>("tagCounts").catch(() => null)
+
+            if (cache?.scope === scope && cache.expires > Date.now() && Object.keys(cache.tags || {}).length) {
+                return cache.tags
+            }
+            const counts = await functions.http.get("/api/tag/counts", {tags: [], compress: true}, session)
+            const tags = Object.fromEntries(counts.map((tag) => [tag.tag, tag]))
+
+            if (counts.length) {
+                const expires = Date.now() + this.cacheExpiryTime
+                await this.writeCache("tagCounts", {scope, expires, tags}).catch(() => null)
+            }
+            return tags
+        }
+        const promise = request()
+        this.tagCountRequests.set(scope, promise)
+        try {
+            return await promise
+        } finally {
+            this.tagCountRequests.delete(scope)
         }
     }
 
     public static aliasCache = async (session: Session) => {
         const cache = await this.readCache<Alias[]>("aliases")
-        if (cache && cache.length) {
+        if (cache) {
             return cache
         } else {
             let aliasMap = await functions.http.get("/api/tag/aliases", {aliases: []}, session)
