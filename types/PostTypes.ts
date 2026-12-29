@@ -137,7 +137,7 @@ export interface UnverifiedPost extends Post {
     duplicates: boolean | null
     tags: string[]
     tagGroups: MiniTagGroup[]
-    newTags: string[] | null
+    newTags: number | null
     addedTags: string[] | null
     removedTags: string[] | null
     addedTagGroups: string[] | null
@@ -291,8 +291,8 @@ export type PostPutEndpoint<T extends string> =
     T extends "/api/post/undelete/unverified" ? {params: {postID: string}, response: string} :
     T extends "/api/post/thumbnail" ? {params: {postID: string, thumbnails: ThumbnailUpdate[], unverified?: boolean}, response: string} :
     T extends "/api/image/source" ? {params: {imageID: string, directLink: string, altSource: string, unverified?: boolean, reason?: string}, response: string} :
-    T extends "/api/post/update" ? {params: {postID: string, column: PostUpdateColumns, value: unknown}, response: string} :
-    T extends "/api/image/update" ? {params: {imageID: string, column: ImageUpdateColumns, value: unknown}, response: string} :
+    T extends "/api/post/update" ? {params: {postID: string, column: PostUpdateColumns, value: any}, response: string} :
+    T extends "/api/image/update" ? {params: {imageID: string, column: ImageUpdateColumns, value: any}, response: string} :
     T extends "/api/post/addtags" ? {params: {postID: string, tags?: string[], tagGroups?: MiniTagGroup[]}, response: string} :
     T extends "/api/post/removetags" ? {params: {postID: string, tags?: string[], tagGroups?: MiniTagGroup[]}, response: string} :
     never

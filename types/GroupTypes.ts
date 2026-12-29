@@ -182,7 +182,7 @@ export type GroupPutEndpoint<T extends string> =
     T extends "/api/group/edit" ? {params: GroupEditParams, response: string} :
     T extends "/api/group/reorder" ? {params: GroupReorderParams, response: string} :
     T extends "/api/group/remap" ? {params: GroupRemapParams, response: string} :
-    T extends "/api/group/update" ? {params: {slug: string, column: GroupUpdateColumns, value: unknown}, response: string} :
+    T extends "/api/group/update" ? {params: {slug: string, column: GroupUpdateColumns, value: any}, response: string} :
     never
 
 export type GroupDeleteEndpoint<T extends string> = 

@@ -198,3 +198,13 @@ const generateJSX = () => {
     return jsx
 }
 ```
+
+**18. Don't wrap parantheses on await** \
+Use `.then()` instead of wrapping parantheses on `await` to get an awaited property. 
+
+```ts
+// x Bad
+let x = (await a.runAsync(b)).c
+// ✓ Good
+let x = await a.runAsync(b).then((item) => item.c)
+```
