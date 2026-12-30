@@ -106,7 +106,7 @@ export default class HTTPFunctions {
         const publicKey = await this.updateServerKey(session)
         const headers = {"x-csrf-token": session.csrfToken}
 
-        const cacheKey = JSON.stringify([session.username, endpoint, params])
+        const cacheKey = `${endpoint}_${JSON.stringify([session.username, params])}`
         const cacheable = endpoint !== "/api/user/session" && (params as PostSearchParams)?.sort !== "random"
         if (cacheable) {
             const cachedResponse = functions.cache.cachedResponses.get(cacheKey)
@@ -163,7 +163,6 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
-            if (endpoint !== "/api/client-key" && endpoint !== "/api/server-key") functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -182,7 +181,6 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
-            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -201,7 +199,6 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
-            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}
@@ -220,7 +217,6 @@ export default class HTTPFunctions {
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
-            functions.cache.cachedResponses.clear()
             try {
                 text = JSON.parse(text)
             } catch {}

@@ -48,7 +48,7 @@ const AsyncStorage: React.FunctionComponent = () => {
         if (!session.username || !session.emailVerified || !permissions.isPremium(session)) return
         const syncGaze = (force = false) => {
             if (AppState.currentState === "background") return
-            functions.gaze.syncGazeHistory(store.getState, force).catch(console.error)
+            functions.gaze.syncGazeHistory(store.getState, force)
         }
         syncGaze(true)
         const timer = setInterval(syncGaze, 60 * 1000)

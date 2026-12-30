@@ -8,8 +8,8 @@ import React, {useRef, useReducer} from "react"
 import CrossLiquidGlassView from "../../ui/CrossLiquidGlassView"
 import {View, Text, Keyboard} from "react-native"
 import PressableHaptic from "../../ui/PressableHaptic"
-import {useThemeSelector, useSessionSelector, useFlagActions, 
-useCommentDialogSelector, useCommentDialogActions, useLayoutActions} from "../../store"
+import {useThemeSelector, useSessionSelector, useCommentDialogSelector, useCommentDialogActions, useLayoutActions} from "../../store"
+import {useInvalidateComments} from "../../api"
 import {createStylesheet} from "../Dialog.styles"
 import functions from "../../functions/Functions"
 import MiniTextBox, {MiniTextBoxRef} from "../../ui/MiniTextBox"
@@ -22,9 +22,9 @@ const EditCommentDialog: React.FunctionComponent = () => {
     const {editCommentID, editCommentText} = useCommentDialogSelector()
     const {setEditCommentID, setEditCommentText} = useCommentDialogActions()
     const {setEmojiStripVisible} = useLayoutActions()
-    const {setCommentFlag} = useFlagActions()
     const styles = createStylesheet(colors)
     const textBoxRef = useRef<MiniTextBoxRef>(null)
+    const invalidateComments = useInvalidateComments()
 
     const onSubmit = async () => {
         if (!editCommentID || !textBoxRef.current) return
@@ -39,7 +39,7 @@ const EditCommentDialog: React.FunctionComponent = () => {
         }
 
         await functions.http.put("/api/comment/edit", {commentID: editCommentID, comment: text}, session)
-        setCommentFlag(true)
+        invalidateComments()
         onClose()
     }
 

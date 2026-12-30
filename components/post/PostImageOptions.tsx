@@ -11,6 +11,7 @@ import ScalableHaptic from "../../ui/ScalableHaptic"
 import {useThemeSelector, useSessionSelector, useGroupDialogActions,
 useFlagSelector, useFlagActions, useFilterSelector, useFilterActions,
 useNoteModeSelector, useLayoutActions} from "../../store"
+import {useInvalidateFavorites} from "../../api"
 import {createStylesheet} from "./styles/PostImageOptions.styles"
 import StarIcon from "../../assets/svg/star.svg"
 import StarGroupIcon from "../../assets/svg/stargroup.svg"
@@ -43,6 +44,7 @@ const PostImageOptions: React.FunctionComponent<Props> = (props) => {
     const [favorited, setFavorited] = useState(false)
     const [favGrouped, setFavGrouped] = useState(false)
     const styles = createStylesheet(colors)
+    const invalidateFavorites = useInvalidateFavorites()
 
     const getFavorite = async () => {
         if (!props.post || !session.username) return
@@ -78,6 +80,8 @@ const PostImageOptions: React.FunctionComponent<Props> = (props) => {
         }
         let value = !favorited
         await functions.http.post("/api/favorite/update", {postID: props.post.postID, favorited: value}, session)
+        functions.cache.clearResponseCacheKey("/api/favorite")
+        invalidateFavorites()
         setFavorited(value)
     }
 

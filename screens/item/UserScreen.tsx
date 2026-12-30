@@ -53,7 +53,7 @@ const UserScreen: React.FunctionComponent<Props> = ({route}) => {
     }
 
     const {comments, loadMore, page, setPage, 
-        refetch, totalItems, totalPages} = useUserCommentItems({username})
+        totalItems, totalPages} = useUserCommentItems({username})
     
     let pfp = user ? functions.link.getFolderLink("pfp", user.image, user.imageHash) : ""
     if (!pfp) pfp = `${siteURL}/favicon.png`
@@ -103,7 +103,7 @@ const UserScreen: React.FunctionComponent<Props> = ({route}) => {
                 }
                 ref={ref}
                 data={comments}
-                renderItem={({item}) => <Comment comment={item} image={true} padding={20} refetch={refetch}/>}
+                renderItem={({item}) => <Comment comment={item} image={true} padding={20}/>}
                 keyExtractor={(item) => item.commentID.toString()}
 
                 onEndReached={scroll ? loadMore : undefined}

@@ -63,7 +63,7 @@ const getPreviousPageParam = (firstPage: unknown, allPages: unknown[],
 export const api = createApi({
     reducerPath: "api",
     baseQuery: customFetch,
-    tagTypes: ["Post", "Tags", "Tag", "Groups", "Group", "Favgroups", "Favgroup", "User"],
+    tagTypes: ["Posts", "Post", "Comments", "History", "Tags", "Tag", "Groups", "Group", "Favgroups", "Favgroup", "User"],
     endpoints: (builder) => ({
         searchPosts: builder.infiniteQuery<
             GetEndpoint<"/api/search/posts">["response"], 
@@ -80,7 +80,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/search/posts", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "Posts"}]
         }),
 
         searchPostsPage: builder.query<
@@ -89,7 +90,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/search/posts", params
-            })
+            }),
+            providesTags: () => [{type: "Posts"}]
         }),
 
         searchComments: builder.infiniteQuery<
@@ -107,7 +109,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/search/comments", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "Comments"}]
         }),
 
         searchCommentsPage: builder.query<
@@ -116,7 +119,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/search/comments", params
-            })
+            }),
+            providesTags: () => [{type: "Comments"}]
         }),
 
         searchNotes: builder.infiniteQuery<
@@ -227,7 +231,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/user/history", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         searchHistoryPage: builder.query<
@@ -236,7 +241,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/user/history", params
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         postHistory: builder.infiniteQuery<
@@ -254,7 +260,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/post/history", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         postHistoryPage: builder.query<
@@ -263,7 +270,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/post/history", params
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         tagHistory: builder.infiniteQuery<
@@ -281,7 +289,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/tag/history", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         tagHistoryPage: builder.query<
@@ -290,7 +299,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/tag/history", params
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         groupHistory: builder.infiniteQuery<
@@ -308,7 +318,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/group/history", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         groupHistoryPage: builder.query<
@@ -317,7 +328,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/group/history", params
-            })
+            }),
+            providesTags: () => [{type: "History"}]
         }),
 
         getPost: builder.query<
@@ -387,6 +399,7 @@ export const api = createApi({
             query: (params) => ({
                 url: "/api/post/comments", params
             }),
+            providesTags: () => [{type: "Comments"}],
             keepUnusedDataFor: 0
         }),
 
@@ -489,7 +502,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/user/uploads", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "Posts"}]
         }),
 
 
@@ -508,7 +522,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/user/favorites", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "Posts"}]
         }),
 
         getFavoriteTags: builder.query<
@@ -547,7 +562,8 @@ export const api = createApi({
             },
             query: ({queryArg, pageParam}) => ({
                 url: "/api/user/comments", params: {...queryArg, ...pageParam}
-            })
+            }),
+            providesTags: () => [{type: "Comments"}]
         }),
 
         getUserCommentsPage: builder.query<
@@ -556,7 +572,8 @@ export const api = createApi({
         >({
             query: (params) => ({
                 url: "/api/user/comments", params
-            })
+            }),
+            providesTags: () => [{type: "Comments"}]
         }),
     })
 })
@@ -565,7 +582,8 @@ export const useInvalidatePost = () => {
   const dispatch = useDispatch()
 
   return (postID: string) => {
-    dispatch(api.util.invalidateTags([{type: "Post", id: postID}]))
+    functions.cache.clearResponseCache()
+    dispatch(api.util.invalidateTags([{type: "Post", id: postID}, "Posts", "History", "Tags", "Groups"]))
   }
 }
 
@@ -618,6 +636,23 @@ export const useInvalidateFavgroup = () => {
     dispatch(
       api.util.invalidateTags([{type: "Favgroup", id: slug}])
     )
+  }
+}
+
+export const useInvalidateComments = () => {
+  const dispatch = useDispatch()
+
+  return () => {
+    functions.cache.clearResponseCacheKey("/api/post/comments")
+    dispatch(api.util.invalidateTags(["Comments", "Post"]))
+  }
+}
+
+export const useInvalidateFavorites = () => {
+  const dispatch = useDispatch()
+
+  return () => {
+    dispatch(api.util.invalidateTags(["Posts", "Favgroups", "Favgroup"]))
   }
 }
 

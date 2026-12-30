@@ -8,9 +8,8 @@ import React, {useRef, useEffect} from "react"
 import {View, FlatList} from "react-native"
 import {UITextView as Text} from "@bsky.app/react-native-uitextview"
 import Toast from "react-native-toast-message"
-import {useActiveActions, useActiveSelector, useFlagActions, 
-useFlagSelector, useSessionSelector, useThemeSelector} from "../../store"
-import {useGetCommentsQuery} from "../../api"
+import {useActiveActions, useActiveSelector, useSessionSelector, useThemeSelector} from "../../store"
+import {useGetCommentsQuery, useInvalidateComments} from "../../api"
 import {createStylesheet} from "./styles/Comments.styles"
 import {PostFull, PostHistory} from "../../types/Types"
 import TextBox, {TextBoxRef} from "../../ui/TextBox"
@@ -27,11 +26,10 @@ const Comments: React.FunctionComponent<Props> = (props) => {
     const {session} = useSessionSelector()
     const {quoteText} = useActiveSelector()
     const {setQuoteText} = useActiveActions()
-    const {commentFlag} = useFlagSelector()
-    const {setCommentFlag} = useFlagActions()
-    const {data: comments, refetch} = useGetCommentsQuery({postID: props.post?.postID ?? ""})
+    const {data: comments} = useGetCommentsQuery({postID: props.post?.postID ?? ""})
     const styles = createStylesheet(colors)
     const textBoxRef = useRef<TextBoxRef>(null)
+    const invalidateComments = useInvalidateComments()
 
     useEffect(() => {
         if (quoteText) {
@@ -42,13 +40,6 @@ const Comments: React.FunctionComponent<Props> = (props) => {
             setQuoteText("")
         }
     }, [quoteText])
-
-    useEffect(() => {
-        if (commentFlag) {
-            refetch()
-            setCommentFlag(false)
-        }
-    }, [commentFlag])
 
     const post = async (text: string) => {
         if (!props.post) return
@@ -65,8 +56,8 @@ const Comments: React.FunctionComponent<Props> = (props) => {
         textBoxRef.current?.showError(i18n.buttons.submitting)
         try {
             await functions.http.post("/api/comment/create", {postID: props.post.postID, comment: text}, session)
+            invalidateComments()
             textBoxRef.current?.showError(i18n.errors.comment.added)
-            refetch()
             textBoxRef.current?.updateText("")
             await functions.timeout(2000)
             textBoxRef.current?.clearError()
@@ -81,7 +72,7 @@ const Comments: React.FunctionComponent<Props> = (props) => {
         let jsx = [] as React.ReactElement[]
         if (!comments) return jsx
         for (let i = 0; i < comments.length; i++) {
-            jsx.push(<Comment key={comments[i].commentID} comment={comments[i]} refetch={refetch}/>)
+            jsx.push(<Comment key={comments[i].commentID} comment={comments[i]}/>)
         }
         return jsx
     }

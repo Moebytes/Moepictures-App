@@ -55,8 +55,7 @@ export const useUserCommentItems = (props: Props) => {
         page,
         setPage,
         totalItems,
-        totalPages,
-        refetch: infiniteQuery.refetch
+        totalPages
     }
 }
 

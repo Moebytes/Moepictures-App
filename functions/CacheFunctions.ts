@@ -57,6 +57,18 @@ export default class CacheFunctions {
         this.cachedImageBytes += size
     }
 
+    public static clearResponseCache = () => {
+        this.cachedResponses.clear()
+    }
+
+    public static clearResponseCacheKey = (endpoint: string) => {
+        this.cachedResponses.forEach((value, key) => {
+            if (key.startsWith(endpoint)) {
+                this.cachedResponses.delete(key)
+            }
+        })
+    }
+
     public static readCache = async <T>(key: string) => {
         const path = `${Dirs.CacheDir}/${key}.json`
 

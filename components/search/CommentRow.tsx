@@ -13,6 +13,7 @@ import {useNavigation} from "@react-navigation/native"
 import ScalableHaptic from "../../ui/ScalableHaptic"
 import {useCacheSelector, useSessionSelector, useThemeSelector, useActiveActions,
 useCommentDialogActions} from "../../store"
+import {useInvalidateComments} from "../../api"
 import {createStylesheet} from "./styles/CommentRow.styles"
 import DateIcon from "../../assets/svg/date.svg"
 import QuoteIcon from "../../assets/svg/quote.svg"
@@ -28,7 +29,6 @@ import {siteURL} from "../../ui/site"
 
 interface Props {
     comment: CommentSearch
-    refetch: () => void
     onPress?: () => void
 }
 
@@ -44,6 +44,7 @@ const CommentRow: React.FunctionComponent<Props> = (props) => {
     const [img, setImg] = useState("")
     const [userPfp, setUserPfp] = useState("")
     const navigation = useNavigation()
+    const invalidateComments = useInvalidateComments()
 
     useEffect(() => {
         if (!props.comment) return
@@ -83,6 +84,7 @@ const CommentRow: React.FunctionComponent<Props> = (props) => {
             {text: i18n.buttons.cancel, style: "cancel"},
             {text: i18n.buttons.report, style: "destructive", onPress: async (reason = "") => {
                 await functions.http.post("/api/comment/report", {commentID: props.comment.commentID, reason}, session)
+                invalidateComments()
                 Toast.show({text1: i18n.dialogs.reportComment.submitText})
             }}
         ], "plain-text", "", "default", {cancelable: true})
@@ -98,7 +100,7 @@ const CommentRow: React.FunctionComponent<Props> = (props) => {
             {text: i18n.buttons.cancel, style: "cancel"},
             {text: i18n.buttons.delete, style: "destructive", onPress: async () => {
                 await functions.http.delete("/api/comment/delete", {commentID: props.comment?.commentID}, session)
-                props.refetch()
+                invalidateComments()
             }}
         ], {cancelable: true})
     }

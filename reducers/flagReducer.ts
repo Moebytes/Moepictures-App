@@ -20,7 +20,6 @@ const flagSlice = createSlice({
         imageSearchFlag: null as PostSearch[] | null,
         searchScrollFlag: false,
         favgroupFlag: false,
-        commentFlag: false,
         commentSearchFlag: null as string | null,
         emojiFlag: ""
     },
@@ -33,7 +32,6 @@ const flagSlice = createSlice({
         setImageSearchFlag: (state, action) => {state.imageSearchFlag = action.payload},
         setSearchScrollFlag: (state, action) => {state.searchScrollFlag = action.payload},
         setFavgroupFlag: (state, action) => {state.favgroupFlag = action.payload},
-        setCommentFlag: (state, action) => {state.commentFlag = action.payload},
         setCommentSearchFlag: (state, action) => {state.commentSearchFlag = action.payload},
         setEmojiFlag: (state, action) => {state.emojiFlag = action.payload}
     }
@@ -41,7 +39,7 @@ const flagSlice = createSlice({
 
 const {
     setStartupReady, setLoginToastFlag, setSessionFlag, setPageFlag, setRandomSearchFlag, setImageSearchFlag,
-    setSearchScrollFlag, setFavgroupFlag, setCommentFlag, setEmojiFlag,
+    setSearchScrollFlag, setFavgroupFlag, setEmojiFlag,
     setCommentSearchFlag
 } = flagSlice.actions
 
@@ -56,7 +54,6 @@ export const useFlagSelector = () => {
         imageSearchFlag: selector((state) => state.flag.imageSearchFlag),
         searchScrollFlag: selector((state) => state.flag.searchScrollFlag),
         favgroupFlag: selector((state) => state.flag.favgroupFlag),
-        commentFlag: selector((state) => state.flag.commentFlag),
         commentSearchFlag: selector((state) => state.flag.commentSearchFlag),
         emojiFlag: selector((state) => state.flag.emojiFlag)
     }
@@ -73,7 +70,6 @@ export const useFlagActions = () => {
         setImageSearchFlag: (state: PostSearch[] | null) => dispatch(setImageSearchFlag(state)),
         setSearchScrollFlag: (state: boolean) => dispatch(setSearchScrollFlag(state)),
         setFavgroupFlag: (state: boolean) => dispatch(setFavgroupFlag(state)),
-        setCommentFlag: (state: boolean) => dispatch(setCommentFlag(state)),
         setCommentSearchFlag: (state: string | null) => dispatch(setCommentSearchFlag(state)),
         setEmojiFlag: (state: string) => dispatch(setEmojiFlag(state))
     }

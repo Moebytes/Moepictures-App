@@ -32,8 +32,8 @@ const CommentsScreen: React.FunctionComponent = () => {
     const {scroll, ratingType, commentSort, sortReverse} = useSearchSelector()
     const {setScrolling} = useSearchActions()
     const {setNavigationPosts} = useCacheActions()
-    const {commentFlag, commentSearchFlag} = useFlagSelector()
-    const {setCommentFlag, setCommentSearchFlag} = useFlagActions()
+    const {commentSearchFlag} = useFlagSelector()
+    const {setCommentSearchFlag} = useFlagActions()
     const styles = createStylesheet(colors)
     const [tabVisible, setTabVisible] = useState(true)
     const {handleScroll} = useAutoHideScroll(setTabVisible)
@@ -72,17 +72,6 @@ const CommentsScreen: React.FunctionComponent = () => {
         ? infiniteQuery.isLoading
         : pageQuery.isLoading
 
-    const refetch = scroll 
-        ? infiniteQuery.refetch
-        : pageQuery.refetch
-    
-    useEffect(() => {
-        if (commentFlag) {
-            refetch()
-            setCommentFlag(false)
-        }
-    }, [commentFlag])
-
     useEffect(() => {
         if (commentSearchFlag) {
             setPage(1)
@@ -110,7 +99,7 @@ const CommentsScreen: React.FunctionComponent = () => {
     }
 
     const renderItem: ListRenderItem<CommentSearch> = ({item}) => {
-        return <CommentRow comment={item} onPress={onPress} refetch={refetch}/>
+        return <CommentRow comment={item} onPress={onPress}/>
     }
 
     const renderEmpty = () => {

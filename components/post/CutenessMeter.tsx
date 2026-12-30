@@ -4,13 +4,14 @@
  * Licensed under CC BY-NC 4.0. See license.txt for details. *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-import React, {useState, useEffect} from "react"
+import React, {useState, useEffect, useRef} from "react"
 import {View, Pressable, Platform} from "react-native"
 import {useNavigation} from "@react-navigation/native"
 import {UITextView as Text} from "@bsky.app/react-native-uitextview"
 import StarRating from "react-native-star-rating-widget"
 import Toast from "react-native-toast-message"
 import {useLayoutActions, useMiscDialogSelector, useSessionSelector, useThemeSelector} from "../../store"
+import {useInvalidatePost} from "../../api"
 import {createStylesheet} from "./styles/CutenessMeter.styles"
 import DeleteStarIcon from "../../assets/svg/deletestar.svg"
 import {PostFull, PostHistory} from "../../types/Types"
@@ -20,19 +21,19 @@ interface Props {
     post?: PostFull | PostHistory
 }
 
-let cutenessTimer: ReturnType<typeof setTimeout> | undefined
-
 const CutenessMeter: React.FunctionComponent<Props> = (props) => {
     const {session} = useSessionSelector()
     const {i18n, colors} = useThemeSelector()
     const {showFullscreenImage} = useMiscDialogSelector()
     const {setPostDrawerSwipe} = useLayoutActions()
+    const cutenessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const [cuteness, setCuteness] = useState(0)
     const [averageCuteness, setAverageCuteness] = useState((props.post as PostFull)?.cuteness || 0)
     const [isAverage, setIsAverage] = useState(false)
     const [loaded, setLoaded] = useState(false)
     const styles = createStylesheet(colors)
     const navigation = useNavigation()
+    const invalidatePost = useInvalidatePost()
 
     const getCuteness = async () => {
         if (!props.post) return
@@ -52,15 +53,18 @@ const CutenessMeter: React.FunctionComponent<Props> = (props) => {
         setLoaded(true)
     }
 
-    const updateCuteness = async () => {
-        if (!cuteness || !props.post) return
-        await functions.http.post("/api/cuteness/update", {cuteness: Math.round(cuteness), postID: props.post.postID}, session)
+    const updateCuteness = async (rating: number) => {
+        if (!rating || !props.post) return
+        await functions.http.post("/api/cuteness/update", {cuteness: Math.round(rating), postID: props.post.postID}, session)
+        invalidatePost(props.post.postID)
         setIsAverage(false)
     }
 
     const deleteRating = async () => {
         if (!props.post) return
+        clearTimeout(cutenessTimer.current)
         await functions.http.delete("/api/cuteness/delete", {postID: props.post.postID}, session)
+        invalidatePost(props.post.postID)
         setIsAverage(true)
     }
 
@@ -69,11 +73,8 @@ const CutenessMeter: React.FunctionComponent<Props> = (props) => {
     }, [props.post, session])
 
     useEffect(() => {
-        clearTimeout(cutenessTimer)
-        cutenessTimer = setTimeout(() => {
-            updateCuteness()
-        }, 500)
-    }, [cuteness, session])
+        return () => clearTimeout(cutenessTimer.current)
+    }, [props.post?.postID, session.username])
 
     const changeCuteness = (rating: number) => {
         if (showFullscreenImage) return
@@ -81,6 +82,8 @@ const CutenessMeter: React.FunctionComponent<Props> = (props) => {
             return Toast.show({text1: i18n.toast.verificationRequired})
         }
         setCuteness(rating)
+        clearTimeout(cutenessTimer.current)
+        cutenessTimer.current = setTimeout(() => updateCuteness(rating), 500)
     }
 
     const ratingStart = () => {
