@@ -27,8 +27,10 @@ export default class AttestFunctions {
         const data = await request.challenge()
         if (data.verified) return
         const {challenge, projectNumber} = data
+        if (!challenge) throw new Error("Missing verification challenge")
 
         if (Platform.OS === "android") {
+            if (!projectNumber) throw new Error("Missing Play Integrity project number")
             const token = await NativeModules.PlayIntegrity.attest(projectNumber, challenge)
             const result = await request.verify({platform: "android", challenge, token})
             if (!result.ok) throw new Error("Play Integrity verification failed")
@@ -49,7 +51,7 @@ export default class AttestFunctions {
             await this.verifySession(request)
             return
         }
-        if (!result.ok) throw new Error("App Attest verification failed")
+        if (!result.ok) throw new Error(`App Attest ${proof.assertion ? "assertion" : "registration"} failed`)
         if (!proof.assertion) await asyncStorage.setItem("appAttestKeyID", proof.keyID)
     }
 
@@ -64,8 +66,13 @@ export default class AttestFunctions {
             if (retry) return this.verifySession(request)
             await Linking.openURL(siteURL)
             throw error
-        }).finally(() => {
+        }).then(() => {
             this.pending = null
+        }, (error) => {
+            setTimeout(() => {
+                this.pending = null
+            }, 15000)
+            throw error
         })
         return this.pending
     }

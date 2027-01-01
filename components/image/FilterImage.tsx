@@ -116,7 +116,7 @@ const FilterImage = forwardRef<ImageRef, Props>((props, ref) => {
     const hasLoaded = useRef(false)
     const route = useRoute()
     
-    const useSkia = Platform.OS === "ios" || filtersOn
+    const useSkia = filtersOn || (Platform.OS === "ios" && props.variant !== "post")
 
     useImperativeHandle(ref, () => ({
         toDataURL: () => {

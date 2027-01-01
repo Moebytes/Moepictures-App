@@ -195,30 +195,30 @@ const PostImage: React.FunctionComponent<Props> = (props) => {
     if (!img) return null
 
     return (
-        <ContextMenu disableShadow borderRadius={0} previewBackgroundColor="transparent"
-            actions={[
-                {title: i18n.sidebar.setAvatar, icon: "setavatar"},
-                {title: i18n.sidebar.addGroup, icon: "addgroup"},
-                {title: i18n.sidebar.addParent, icon: "parent"},
-                {title: i18n.contextMenu.openWebsite, icon: "link"},
-                {title: i18n.contextMenu.saveImage, icon: "download"},
-                {title: i18n.contextMenu.share, icon: "share"}
-            ]}
-            onPress={contextMenu}>
-                <View style={[styles.container, {opacity: loaded ? 1 : 0}]}>
-                    <View style={size}>
-                        <Pressable onLongPress={() => null} onPress={() => !noteMode && setShowFullscreenImage(true)}>
-                            <FilterImage ref={props.imageRef} img={img} size={size} variant="post"/>
-                        </Pressable>
-                        {loaded && notes.length > 0 &&
-                        <View style={[StyleSheet.absoluteFill, {opacity: noteMode ? 1 : 0}]}
-                            pointerEvents={noteMode ? "box-none" : "none"}>
-                            <NoteEditor key={noteKey} notes={notes} visible={noteMode} imageWidth={naturalSize.width}
-                                imageHeight={naturalSize.height} width={size.width} height={size.height}/>
-                        </View>}
-                    </View>
+        <View style={[styles.container, {opacity: loaded ? 1 : 0}]}>
+            <ContextMenu disableShadow borderRadius={0} previewBackgroundColor="transparent"
+                actions={[
+                    {title: i18n.sidebar.setAvatar, icon: "setavatar"},
+                    {title: i18n.sidebar.addGroup, icon: "addgroup"},
+                    {title: i18n.sidebar.addParent, icon: "parent"},
+                    {title: i18n.contextMenu.openWebsite, icon: "link"},
+                    {title: i18n.contextMenu.saveImage, icon: "download"},
+                    {title: i18n.contextMenu.share, icon: "share"}
+                ]}
+                onPress={contextMenu}>
+                <View style={size} collapsable={false} shouldRasterizeIOS>
+                    <Pressable onLongPress={() => null} onPress={() => !noteMode && setShowFullscreenImage(true)}>
+                        <FilterImage ref={props.imageRef} img={img} size={size} variant="post" fit="contain"/>
+                    </Pressable>
+                    {loaded && notes.length > 0 &&
+                    <View style={[StyleSheet.absoluteFill, {opacity: noteMode ? 1 : 0}]}
+                        pointerEvents={noteMode ? "box-none" : "none"}>
+                        <NoteEditor key={noteKey} notes={notes} visible={noteMode} imageWidth={naturalSize.width}
+                            imageHeight={naturalSize.height} width={size.width} height={size.height}/>
+                    </View>}
                 </View>
-        </ContextMenu>
+            </ContextMenu>
+        </View>
     )
 }
 

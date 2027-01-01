@@ -20,18 +20,16 @@ export default class HTTPFunctions {
     public static sessionCookie = ""
 
     public static updateSessionCookie = async (response: Response) => {
-        let sessionCookie = ""
         const cookieHeader = response.headers.get("set-cookie")
-        if (cookieHeader) sessionCookie = cookieHeader.split(";")[0]
+        const sessionCookie = cookieHeader?.match(/(?:^|,\s*)(connect\.sid=[^;,]*)/)?.[1] ?? ""
         if (Platform.OS === "ios") return sessionCookie
 
-        if (!this.sessionCookie) {
-            const savedCookie = await asyncStorage.getItem("cookie")
-            if (savedCookie) this.sessionCookie = savedCookie
-        }
-        if (sessionCookie) {
+        if (sessionCookie && sessionCookie !== this.sessionCookie) {
             this.sessionCookie = sessionCookie
             await asyncStorage.setItem("cookie", sessionCookie)
+        } else if (!this.sessionCookie) {
+            const savedCookie = await asyncStorage.getItem("cookie")
+            if (!this.sessionCookie && savedCookie) this.sessionCookie = savedCookie
         }
         return sessionCookie
     }
@@ -145,7 +143,7 @@ export default class HTTPFunctions {
         try {
             const parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
             let response = await this.fetch(parsedURL, headers)
-            if (response.status === 401 && endpoint === "/api/attestation/challenge") {
+            if (endpoint === "/api/attestation/challenge" && response.status === 401) {
                 await this.updateSessionCookie(response)
                 const publicKey = await asyncStorage.getItem("publicKey")
                 if (publicKey) {
@@ -153,8 +151,11 @@ export default class HTTPFunctions {
                     response = await this.fetch(parsedURL, headers)
                 }
             }
-            this.updateSessionCookie(response)
+            await this.updateSessionCookie(response)
 
+            if (!response.ok && endpoint === "/api/attestation/challenge") {
+                throw new Error(`Challenge request failed`)
+            }
             if (response.status === 404) throw new Error("404")
             if (response.status === 403) throw new Error("403")
             if (!response.ok) throw new Error(await response.text())
@@ -193,7 +194,7 @@ export default class HTTPFunctions {
         try {
             let body = data ? JSON.stringify(data) : null
             let response = await this.request(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
-            this.updateSessionCookie(response)
+            await this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
             try {
@@ -211,7 +212,7 @@ export default class HTTPFunctions {
         try {
             let body = data as FormData
             let response = await this.request(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
-            this.updateSessionCookie(response)
+            await this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
             try {
@@ -229,7 +230,7 @@ export default class HTTPFunctions {
         try {
             let body = data ? JSON.stringify(data) : null
             let response = await this.request(siteURL + endpoint, {method: "PUT", headers, credentials: "include", body})
-            this.updateSessionCookie(response)
+            await this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
             try {
@@ -247,7 +248,7 @@ export default class HTTPFunctions {
         try {
             const parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
             let response = await this.request(parsedURL, {method: "DELETE", headers, credentials: "include"})
-            this.updateSessionCookie(response)
+            await this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
             try {
