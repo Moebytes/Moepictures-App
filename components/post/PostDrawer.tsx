@@ -27,7 +27,6 @@ import {PostFull, PostHistory, TagCount, TagGroupCategory} from "../../types/Typ
 import functions from "../../functions/Functions"
 
 interface Props {
-    visible: boolean
     post?: PostFull | PostHistory
     artists?: TagCount[] 
     characters?: TagCount[]  
@@ -158,7 +157,7 @@ const PostDrawer: React.FunctionComponent<Props> = (props) => {
         setTimeout(() => setCopied(false), 1000)
     }
 
-    if (!props.visible || !props.post) return null
+    if (!props.post) return null
 
     let textStyle = props.post.hidden ? styles.textHidden : styles.text
 
