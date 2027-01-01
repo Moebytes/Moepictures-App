@@ -4,6 +4,7 @@
  * Licensed under CC BY-NC 4.0. See license.txt for details. *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+import AttestFunctions from "./AttestFunctions"
 import ByteFunctions from "./ByteFunctions"
 import CacheFunctions from "./CacheFunctions"
 import ColorFunctions from "./ColorFunctions"
@@ -31,6 +32,7 @@ export type Navigation = Omit<NavigationProp<ReactNavigation.RootParamList>, "ge
 }
 
 export default class Functions {
+    public static attest = AttestFunctions
     public static byte = ByteFunctions
     public static cache = CacheFunctions
     public static color = ColorFunctions

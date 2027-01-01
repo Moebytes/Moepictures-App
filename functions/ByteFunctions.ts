@@ -80,20 +80,23 @@ export default class ByteFunctions {
                     const base64 = Buffer.from(bytes!).toString("base64")
                     await ReactNativeBlobUtil.fs.writeFile(path, base64, "base64")
 
-                    let headers = {"Content-Type": "multipart/form-data", 
-                        "x-csrf-token": session.csrfToken, "cookie": cookie}
+                    const url = `${siteURL}/api/post/image-chunk`
+                    const result = await functions.http.request(url, async () => {
+                        const headers = {"Content-Type": "multipart/form-data",
+                            "x-csrf-token": session.csrfToken, "cookie": functions.http.sessionCookie || cookie}
 
-                    const upload = await ReactNativeBlobUtil.fetch("POST", `${siteURL}/api/post/image-chunk`,
-                        headers, [
-                            {name: "bytes", 
-                            filename: "chunk.bin", 
-                            type: "application/octet-stream", 
+                        const upload = await ReactNativeBlobUtil.fetch("POST", url, headers, [
+                            {name: "bytes",
+                            filename: "chunk.bin",
+                            type: "application/octet-stream",
                             data: ReactNativeBlobUtil.wrap(path)},
 
                             {name: "metadata", data: JSON.stringify(metadata)}
-                    ])
-                    const status = upload.info().status
-                    if (status < 200 || status >= 300) throw new Error(await upload.text())
+                        ])
+                        const info = upload.info()
+                        return new Response(await upload.text() || null, {status: info.status, headers: info.headers})
+                    })
+                    if (!result.ok) throw new Error(await result.text())
                     delete chunk.bytes
                 } finally {
                     await ReactNativeBlobUtil.fs.unlink(path).catch(() => null)

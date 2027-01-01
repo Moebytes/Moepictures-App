@@ -86,10 +86,34 @@ export default class HTTPFunctions {
         }
     }
 
+    public static request = async (url: string, options: RequestInit | (() => Promise<Response>)): Promise<Response> => {
+        const response = typeof options === "function" ? await options() : await fetch(url, options)
+        if (response.status !== 428 || response.headers.get("X-Attestation") !== "required" ||
+            !url.startsWith(siteURL + "/")) return response
+            
+        await this.updateSessionCookie(response)
+        await functions.attest.verify({
+            challenge: () => this.get("/api/attestation/challenge", null, {} as Session),
+            verify: async (body) => {
+                const headers = {"Content-Type": "application/json"} as {[key: string]: string}
+                if (this.sessionCookie) headers.cookie = this.sessionCookie
+                const result = await fetch(`${siteURL}/api/attestation/verify`, {
+                    method: "POST", headers, credentials: "include", body: JSON.stringify(body)
+                })
+                await this.updateSessionCookie(result)
+                return result
+            }
+        })
+        if (typeof options === "function") return options()
+        const headers = new Headers(options.headers)
+        if (this.sessionCookie) headers.set("cookie", this.sessionCookie)
+        return fetch(url, {...options, headers})
+    }
+
     public static fetch = async (url: string, headers?: {[key: string]: string}) => {
         if (!headers) headers = {} as {[key: string]: string}
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
-        return window.fetch(url, {headers, credentials: "include"})
+        return this.request(url, {headers, credentials: "include"})
     }
 
     public static getBuffer = async (link: string, headers?: {[key: string]: string}) => {
@@ -107,7 +131,8 @@ export default class HTTPFunctions {
         const headers = {"x-csrf-token": session.csrfToken}
 
         const cacheKey = `${endpoint}_${JSON.stringify([session.username, params])}`
-        const cacheable = endpoint !== "/api/user/session" && (params as PostSearchParams)?.sort !== "random"
+        const cacheable = endpoint !== "/api/user/session" && endpoint !== "/api/attestation/challenge" &&
+            (params as PostSearchParams)?.sort !== "random"
         if (cacheable) {
             const cachedResponse = functions.cache.cachedResponses.get(cacheKey)
             if (cachedResponse && Date.now() < cachedResponse.expires) {
@@ -119,7 +144,15 @@ export default class HTTPFunctions {
 
         try {
             const parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
-            const response = await this.fetch(parsedURL, headers)
+            let response = await this.fetch(parsedURL, headers)
+            if (response.status === 401 && endpoint === "/api/attestation/challenge") {
+                await this.updateSessionCookie(response)
+                const publicKey = await asyncStorage.getItem("publicKey")
+                if (publicKey) {
+                    await this.post("/api/client-key", {publicKey}, session)
+                    response = await this.fetch(parsedURL, headers)
+                }
+            }
             this.updateSessionCookie(response)
 
             if (response.status === 404) throw new Error("404")
@@ -159,7 +192,7 @@ export default class HTTPFunctions {
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
         try {
             let body = data ? JSON.stringify(data) : null
-            let response = await window.fetch(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
+            let response = await this.request(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
@@ -177,7 +210,7 @@ export default class HTTPFunctions {
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
         try {
             let body = data as FormData
-            let response = await fetch(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
+            let response = await this.request(siteURL + endpoint, {method: "POST", headers, credentials: "include", body})
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
@@ -195,7 +228,7 @@ export default class HTTPFunctions {
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
         try {
             let body = data ? JSON.stringify(data) : null
-            let response = await window.fetch(siteURL + endpoint, {method: "PUT", headers, credentials: "include", body})
+            let response = await this.request(siteURL + endpoint, {method: "PUT", headers, credentials: "include", body})
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
@@ -213,7 +246,7 @@ export default class HTTPFunctions {
         if (this.sessionCookie) headers["cookie"] = this.sessionCookie
         try {
             const parsedURL = functions.util.parseURLParams(siteURL + endpoint, params)
-            let response = await window.fetch(parsedURL, {method: "DELETE", headers, credentials: "include"})
+            let response = await this.request(parsedURL, {method: "DELETE", headers, credentials: "include"})
             this.updateSessionCookie(response)
             let text = await response.text()
             if (!response.ok) throw new Error(text)
